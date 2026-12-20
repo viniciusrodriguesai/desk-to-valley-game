@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#182444">
+  <link rel="icon" href="data:,">
+  <title>Desk to Valley — Alpha 0.1</title>
+  <meta name="description" content="Desk to Valley — Alpha 0.1. Different beginnings. One destination. Build a tech career or launch a startup from your bedroom and make your way to the Bay Area.">
+</head>
+<body>
+  <div id="sky" aria-hidden="true"></div>
+  <canvas aria-label="Isometric bedroom"></canvas>
+  <main id="menu" aria-labelledby="game-title">
+    <img src="/bridge.svg" alt="" width="240" height="120">
+    <h1 id="game-title">Desk to Valley</h1>
+    <p>Different beginnings. One destination.</p>
+    <div class="choices">
+      <button id="new" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4Q5 1 8 3L21 11Q22 12 21 13L8 21Q5 23 5 20Z"/></svg>New Game</button>
+      <button id="continue" disabled>Continue</button>
+      <button id="settings">Settings</button>
+      <button id="feedback" aria-haspopup="dialog">Feedback</button>
+      <button id="tutorial" aria-haspopup="dialog">Tutorial</button>
+    </div>
+    <small id="slot"></small>
+  </main>
+  <form id="creator" hidden aria-labelledby="heading">
+    <div class="row"><button type="button" id="back">‹ Back</button>
+      <button type="button" id="random">Randomize</button></div>
+    <h2 id="heading">Your beginning</h2>
+    <p>Start your journey to Silicon Valley.</p>
+    <div class="fields">
+      <label>Name<input name="name" required maxlength="30" autocomplete="off" pattern=".*\S.*"></label>
+      <label>Age<input name="age" type="number" required min="18" max="120"></label>
+      <label>Nationality<select name="origin"></select></label>
+      <label>Residence<select name="residence"></select></label>
+      <label>English<select name="english"></select></label>
+      <label>Starting path<select name="path"></select></label>
+    </div>
+    <label id="bayHome" hidden><input type="checkbox" name="bay"> I live in the Bay Area</label>
+    <fieldset><legend>Family income</legend>
+      <div class="row" id="incomes"></div>
+    </fieldset>
+    <output id="resources"></output>
+    <div id="appearance" class="row"></div>
+    <button class="primary" type="submit">Start game</button>
+  </form>
+  <dialog id="guide" aria-labelledby="lesson" aria-describedby="instruction">
+    <div class="row">
+      <strong id="guideOffer" class="gold">Optional tutorial</strong>
+      <strong id="stage" class="gold" hidden></strong>
+      <button id="guideRestart" aria-label="Restart tutorial" hidden>Restart</button>
+      <button id="leaveGuide">Skip tutorial</button>
+    </div>
+    <div id="sample" role="status" aria-atomic="true" hidden></div>
+    <div id="practice" hidden>
+      <div id="practiceActions"></div>
+      <div id="practiceLaptop" hidden>
+        <div id="practiceTabs" role="group" aria-label="Laptop tabs"></div>
+        <div id="practiceMoves" role="group" aria-label="Today’s activities"></div>
+      </div>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <h2 id="lesson"></h2>
+      <p id="instruction"></p>
+    </div>
+    <button id="guideAction" class="primary" aria-describedby="lesson instruction"></button>
+  </dialog>
+  <dialog id="guideConfirm" aria-labelledby="guideQuestion" aria-describedby="guideNotice">
+    <h2 id="guideQuestion"></h2>
+    <p id="guideNotice">Your save stays unchanged. You can start again from the menu.</p>
+    <div class="row">
+      <button id="guideCancel" autofocus>Cancel</button>
+      <button id="guideLeave" class="primary"></button>
+    </div>
+  </dialog>
+  <dialog id="feedbackDialog" aria-labelledby="feedbackTitle" aria-describedby="feedbackStatus">
+    <form method="dialog" class="row">
+      <h2 id="feedbackTitle">Player feedback</h2>
+      <button autofocus>Cancel</button>
+    </form>
+    <p id="feedbackStatus">The feedback form is currently unavailable.</p>
+    <dl>
+      <dt>Report a bug</dt><dd>What went wrong?</dd>
+      <dt>Suggest an improvement</dt><dd>What would you change?</dd>
+      <dt>Ask a question</dt><dd>What was unclear?</dd>
+      <dt>Gameplay &amp; balance</dt><dd>How did the pace feel?</dd>
+      <dt>Visuals &amp; interface</dt><dd>Was anything hard to see?</dd>
+      <dt>General feedback</dt><dd>What else stood out?</dd>
+    </dl>
+    <p>Feedback is optional. Google Forms and Sheets store responses. Leave out personal details, passwords and save data. No individual replies.</p>
+    <button class="primary" disabled>Open feedback form</button>
+    <a class="primary" hidden target="_blank" rel="noopener noreferrer">Open feedback form</a>
+  </dialog>
+  <dialog id="options" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle">Settings</h2>
+    <form method="dialog">
+      <label>Graphics quality<select name="quality"><option value="high">High · Soft shadows</option><option value="low">Low · No shadows</option></select></label>
+      <button class="primary">Done</button>
+    </form>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="warning">
+    <h2 id="warning">Replace saved game?</h2>
+    <p>Your previous progress will be lost.</p>
+    <form method="dialog" class="row">
+      <button autofocus value="cancel">Cancel</button>
+      <button value="replace" class="primary">Replace save</button>
+    </form>
+  </dialog>
+  <dialog id="laptop" aria-labelledby="screenTitle">
+    <header><strong id="screenTitle">Laptop</strong><span id="clock"></span>
+      <button id="dismiss" aria-label="Close laptop">×</button>
+    </header>
+    <nav aria-label="Laptop">
+      <button data-page="today">Today</button>
+      <button data-page="plans">Plans</button>
+      <button data-page="projects">Projects</button>
+      <button data-page="career">Career</button>
+      <button data-page="inbox">Inbox</button>
+      <button data-page="journal">Journal</button>
+    </nav>
+    <div id="screen" aria-live="polite" tabindex="-1"></div>
+  </dialog>
+  <section id="hud" hidden aria-label="Game" tabindex="-1">
+    <div id="stats">
+      <span><svg class="gold"><use href="#sun"/></svg> Day <b id="day"></b><small id="blocks"></small></span>
+      <span><svg class="mint"><use href="#bolt"/></svg> Energy <b id="energy"></b></span>
+      <span><svg class="purple"><use href="#star"/></svg> Skill <b id="skill"></b></span>
+      <span aria-label="Credits">¢ <b id="money"></b></span>
+      <button id="pause" aria-label="Pause" title="Menu (Esc)"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
+    </div>
+    <div id="controls">
+      <div id="hint" role="status" aria-live="polite"></div>
+      <div id="actions">
+        <button aria-keyshortcuts="1" aria-label="Study" data-action="study"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>Study<kbd>1</kbd></button>
+        <button aria-keyshortcuts="2" aria-label="Code" data-action="code"><svg viewBox="0 0 24 24"><path d="M7 6L1 12L7 18M17 6L23 12L17 18M14 3L10 21"/></svg>Code<kbd>2</kbd></button>
+        <button aria-keyshortcuts="3" aria-label="Rest" data-action="rest"><svg viewBox="0 0 24 24"><path d="M21 14A9.5 9.5 0 0 1 10 3A9.5 9.5 0 1 0 21 14Z"/></svg>Rest<kbd>3</kbd></button>
+        <button id="openLaptop" aria-label="Laptop" aria-keyshortcuts="L"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M1 20h22"/></svg>Laptop<kbd>L</kbd></button>
+      </div>
+    </div>
+  </section>
+  <div role="alert" hidden></div>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 1V3M12 21V23M1 12H3M21 12H23M4 4L5.5 5.5M18.5 18.5L20 20M4 20L5.5 18.5M18.5 5.5L20 4"/></symbol>
+    <symbol id="bolt" viewBox="0 0 24 24"><path d="M14 0L2 14H10L9 24L22 9H14Z"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="M12 0L16 8L24 9L18 15L19.5 24L12 19.5L4.5 24L6 15L0 9L8 8Z"/></symbol>
+  </svg>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

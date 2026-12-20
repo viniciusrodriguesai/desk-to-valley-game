@@ -1,0 +1,93 @@
+{
+  "version": 3,
+  "day": 26,
+  "energy": 85,
+  "skill": 33,
+  "look": {
+    "skin": "warm",
+    "hair": "dark",
+    "hoodie": "teal"
+  },
+  "character": {
+    "name": "Alex",
+    "age": 18,
+    "origin": "BR",
+    "residence": "BR",
+    "income": "low",
+    "english": "beginner",
+    "path": "selfStudy"
+  },
+  "resources": {
+    "cash": 80,
+    "support": 25,
+    "equipment": "refurbished",
+    "hours": 3
+  },
+  "pose": "study",
+  "career": {
+    "version": 1,
+    "home": false,
+    "visited": false,
+    "applications": {
+      "founder": {
+        "attempts": 2,
+        "accepted": true,
+        "answer": 0
+      }
+    },
+    "problem": "stock",
+    "mvp": true,
+    "proof": "trial",
+    "partner": true,
+    "win": null
+  },
+  "seed": 27,
+  "rng": 1317082272,
+  "elapsed": 25,
+  "block": 1,
+  "money": 555,
+  "english": 9,
+  "communication": 20,
+  "reputation": 11,
+  "trust": 5,
+  "enrolled": false,
+  "progress": [
+    6,
+    5,
+    0
+  ],
+  "active": 1,
+  "flags": {
+    "peer": 0,
+    "feedback": 0,
+    "hack": 0,
+    "family": 0
+  },
+  "journal": [
+    "Day 15 · Freelance · -25 energy · +47 credits · 1 block · −12 living · woke with 100 energy",
+    "Day 16 · Freelance · -25 energy · +47 credits · 1 block",
+    "Day 16 · Freelance · -25 energy · +47 credits · 1 block · −12 living · woke with 100 energy",
+    "Day 17 · Freelance · -25 energy · +47 credits · 1 block",
+    "Day 17 · Freelance · -25 energy · +47 credits · 1 block · −12 living · woke with 100 energy",
+    "Day 18 · Freelance · -25 energy · +47 credits · 1 block",
+    "Day 18 · Freelance · -25 energy · +47 credits · 1 block · −12 living · woke with 100 energy",
+    "Day 19 · Code · -40 energy · +3 programming · 1 block · +1 build",
+    "Day 19 · Code · -40 energy · +3 programming · 1 block · +1 build · −12 living · woke with 80 energy",
+    "Day 20 · Code · -40 energy · +3 programming · 1 block · +1 build",
+    "Day 20 · Code · -40 energy · +3 programming · 1 block · +1 build · −12 living · woke with 60 energy",
+    "Day 21 · You covered the bill and kept the day free. · -55 credits · +2 reputation",
+    "Day 21 · Corner shops",
+    "Day 21 · Invite Robin as cofounder · 1 block",
+    "Day 21 · Build the MVP · -30 energy · 1 block · -23 credits · −12 living · +25 support · woke with 90 energy",
+    "Day 22 · Run a live trial · Shopkeepers saved a crate by checking your morning alerts. · -25 energy · 1 block",
+    "Day 22 · Novalume Foundry · Declined. The user impact was unclear. Network to improve communication or pitch your rollout. · Tell a user’s story · -15 energy · 1 block · −12 living · woke with 100 energy",
+    "Day 23 · Network · -15 energy · +2 communication · 1 block",
+    "Day 23 · Network · -15 energy · +2 communication · 1 block · −12 living · woke with 100 energy",
+    "Day 24 · Network · -15 energy · +2 communication · 1 block",
+    "Day 24 · Network · -15 energy · +2 communication · 1 block · −12 living · woke with 100 energy",
+    "Day 25 · Network · -15 energy · +2 communication · 1 block",
+    "Day 25 · Network · -15 energy · +2 communication · 1 block · −12 living · woke with 100 energy",
+    "Day 26 · Novalume Foundry · Offer! Relocation authorization · Tell a user’s story · -15 energy · 1 block"
+  ],
+  "continuing": false
+}

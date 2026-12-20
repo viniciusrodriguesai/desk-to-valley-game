@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ffdc84"/><stop offset="1" stop-color="#f28365"/></linearGradient>
+ <path id="tower" fill="#fc9062" stroke="#452e47" stroke-width="1.6" d="M-8 0V-62H-4V-58H4V-62H8V0H3V-19H-3V0ZM-3-25H3V-34H-3ZM-3-39H3V-47H-3ZM-3-51H3V-54H-3Z" fill-rule="evenodd"/>
+ <path id="spark" d="M0-7Q1-1 5 0Q1 1 0 7Q-1 1-5 0Q-1-1 0-7" fill="#ffe4a4"/>
+</defs>
+<circle cx="120" cy="65" r="54" fill="url(#sky)"/>
+<path fill="#283253" d="M48 101L67 66L90 84L140 78L167 62L201 99L166 120H67Z"/>
+<path fill="#687398" d="M48 92L83 73L116 89L158 67L197 91Z"/>
+<path stroke="#fff0ba" stroke-width="4" stroke-linecap="round" d="M55 62H82M141 53H187M158 47H176M39 68H58"/>
+<path stroke="#ffad71" fill="none" stroke-width="3.5" d="M21 90Q60 84 85 36Q120 93 155 36Q179 83 220 90"/>
+<path stroke="#fd9b65" stroke-width="1.7" d="M43 83V90M54 76V90M65 67V90M75 54V90M96 51V90M104 60V90M112 64V90M120 65V90M128 64V90M136 60V90M144 51V90M165 54V90M175 67V90M186 76V90M197 83V90"/>
+<use href="#tower" x="85" y="99"/><use href="#tower" x="155" y="99"/>
+<path stroke="#ffad72" stroke-width="5" stroke-linecap="round" d="M21 90H219"/>
+<path stroke="#93c8e2" stroke-linecap="round" stroke-width="3" d="M39 100H201M66 107H110M121 107H175M98 114H140"/>
+<path stroke="#37405c" stroke-width="2" fill="none" d="M105 35q5-1 8 4q2-6 7-6M126 28q4-1 6 3q2-5 5-5"/>
+<use href="#spark" x="47" y="36"/><use href="#spark" x="195" y="23"/><use href="#spark" x="218" y="57"/><use href="#spark" x="22" y="70"/>
+</svg>
