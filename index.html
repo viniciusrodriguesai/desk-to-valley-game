@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#182444">
   <link rel="icon" href="data:,">
-  <title>Desk to Valley — Alpha 0.1</title>
-  <meta name="description" content="Desk to Valley — Alpha 0.1. Different beginnings. One destination. Build a tech career or launch a startup from your bedroom and make your way to the Bay Area.">
-  <script type="module" crossorigin src="/desk-to-valley-game/assets/index-zRfhMj-Q.js"></script>
-  <link rel="stylesheet" crossorigin href="/desk-to-valley-game/assets/index-DCJG3usS.css">
+  <title>Desk to Valley — Alpha 0.1.1</title>
+  <meta name="description" content="Desk to Valley — Alpha 0.1.1. Different beginnings. One destination. Build a tech career or launch a startup from your bedroom and make your way to the Bay Area.">
+  <script type="module" crossorigin src="/desk-to-valley-game/assets/index-tJhq2nCr.js"></script>
+  <link rel="stylesheet" crossorigin href="/desk-to-valley-game/assets/index-C0Kq3ojD.css">
 </head>
 <body>
   <div id="sky" aria-hidden="true"></div>
@@ -47,6 +47,31 @@
     <div id="appearance" class="row"></div>
     <button class="primary" type="submit">Start game</button>
   </form>
+  <dialog id="essentials" aria-label="Start your day">
+    <div id="essentialsOffer">
+      <h2>Start your day</h2>
+      <button class="primary" id="playNow">Play now</button>
+      <button id="tryEssentials">Try essentials</button>
+    </div>
+    <div id="essentialsPractice" hidden>
+      <div class="row">
+        <strong class="gold">Alex · Practice</strong>
+        <button id="exitPractice">Exit practice</button>
+      </div>
+      <div id="essentialsBody">
+        <div id="essentialsChoice" role="group" aria-labelledby="tryAction" aria-describedby="actionCost">
+          <h2 id="tryAction">Try one action</h2>
+          <p id="actionCost">Each action uses one block.</p>
+          <div class="row">
+            <button data-practice="study"></button>
+            <button data-practice="code"></button>
+          </div>
+        </div>
+        <div id="essentialsResult" role="status" aria-atomic="true"></div>
+      </div>
+      <button class="primary" id="practiceDone" disabled>Play now</button>
+    </div>
+  </dialog>
   <dialog id="guide" aria-labelledby="lesson" aria-describedby="instruction">
     <div class="row">
       <strong id="guideOffer" class="gold">Optional tutorial</strong>
@@ -64,6 +89,7 @@
     </div>
     <div aria-live="polite" aria-atomic="true">
       <h2 id="lesson"></h2>
+      <div id="practiceNight"></div>
       <p id="instruction"></p>
     </div>
     <button id="guideAction" class="primary" aria-describedby="lesson instruction"></button>
@@ -131,6 +157,7 @@
       <span aria-label="Credits">¢ <b id="money"></b></span>
       <button id="pause" aria-label="Pause" title="Menu (Esc)"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
     </div>
+    <div id="overnight" role="status" aria-atomic="true"></div>
     <div id="controls">
       <div id="hint" role="status" aria-live="polite"></div>
       <div id="actions">
