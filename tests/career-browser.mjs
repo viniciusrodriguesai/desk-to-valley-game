@@ -8,7 +8,7 @@ import {start} from './policies.mjs'
 const server=process.env.QA_URL ? null : await createServer({server:{host:'127.0.0.1',port:0,hmr:false}})
 await server?.listen()
 const browser=await chromium.launch({channel:process.env.BROWSER||'chrome'})
-const dir='evidence/fast04d.1'
+const dir=process.env.QA_EVIDENCE||'evidence/fast04d.1'
 await mkdir(dir,{recursive:true})
 const desktop={width:1366,height:768},phone={width:390,height:844}
 const errors=[],warnings=[]
@@ -58,8 +58,7 @@ async function run(route,mobile,seed){
     },{capture:true,once:true})
   },seed)
   await click('[type=submit]')
-  await click('#leaveGuide')
-  await click('#guideLeave')
+  await click('#playNow')
   let s=start(seed)
   assert.deepEqual(await saved(),s)
   await click('#openLaptop')

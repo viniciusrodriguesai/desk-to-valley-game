@@ -1,13 +1,13 @@
 import { createPractice, hudTopics, parents, sections, type Topic } from '../simulation/practice.ts'
 import { foundry } from '../simulation/career.ts'
-import { blocks, previewMove, projects, type Life } from '../simulation/life.ts'
-import { el, feedback } from './hud'
+import { blocks, previewMove, projects, type Life, type Overnight } from '../simulation/life.ts'
+import { el, feedback, overnightSummary } from './hud'
 
 function explanations(s:Life):Record<string,string>{
   return {
     Day:'You have 100 days before your first recap. Keep playing afterward or choose Replay. Use the gold button to move through this guide.',
-    Blocks:'“Left” counts time blocks remaining today. Low income gives you two a day, middle or high gives you three. Spending the last block ends the day.',
-    Energy:'Each activity shows its energy cost. If you’re too tired, Rest or use the last block for a cheaper activity to recover overnight.',
+    Blocks:'The last block ends the day. Each morning you get all your blocks back. Low income gives you two per day, middle or high gives you three.',
+    Energy:'Study spends 20 energy, even on the last block. Then you recover up to 60 overnight, capped at 100. Rest ends the day early and refills energy to 100 before chores.',
     Skill:'Skill measures programming. Study and Code raise it. More skill opens jobs and raises your pay.',
     Credits:'Living costs 12 credits (¢) nightly. Weekly support helps cover it. If you’re short, chores cost 15 energy.',
     Pause:'Pause or Esc opens the game menu for settings or another tutorial. During practice, Esc asks before you leave.',
@@ -79,7 +79,8 @@ export function tutorial(){
 
   return (from:HTMLElement)=>{
     const run=createPractice()
-    function show(focus=action,previousPractice=false){
+    function show(focus=action,previousPractice=false,nights:Overnight[]=[]){
+      el('practiceNight').innerHTML=nights.map(overnightSummary).join('')
       const s=run.state, label=run.selected, target=run.target!
       const parent=parents.get(target)
       const section=Object.hasOwn(sections,label)?label:parents.get(label)??parent
@@ -115,14 +116,15 @@ export function tutorial(){
         // A mouse double-click on Study must not also pay for Code.
         if(previousPractice&&run.practical&&e.pointerType==='mouse'&&e.detail===2) return
         const practiced=!reviewing&&run.practical
+        const nights:Overnight[]=[]
         if(reviewing) run.select(target)
         else if(final) return askToLeave(true)
-        else run.execute(target)
+        else run.execute(target,nights)
         // Coalesce a burst until the next lesson can be displayed. Native
         // keyboard activation is already gated on key repeat in controls.ts.
         ready=false
         requestAnimationFrame(()=>{ready=true})
-        show(action,practiced)
+        show(action,practiced,nights)
       }
       focus.focus()
     }

@@ -5,7 +5,7 @@ import {chromium} from 'playwright-core'
 import { actions as objectives, costs as moves, lessons } from './tutorial-lessons.mjs'
 
 const url=process.env.QA_URL || 'http://127.0.0.1:4175/'
-const dir='evidence/fast04d.7'
+const dir=process.env.QA_EVIDENCE||'evidence/fast04d.7'
 await mkdir(dir,{recursive:true})
 const browser=await chromium.launch({channel:process.env.BROWSER||'chrome'})
 const errors=[]
@@ -46,14 +46,16 @@ async function check(touch){
     }
   }
   await p.goto(url)
-  assert.equal(await p.title(),'Desk to Valley — Alpha 0.1')
+  assert.equal(await p.title(),'Desk to Valley — Alpha 0.1.1')
   assert.ok(await p.evaluate(()=>!!document.querySelector('canvas').getContext('webgl2')))
   await click('New Game')
   await click('Start game')
-  assert.ok(await button('Start tutorial').isVisible(),'New players must be offered practice before spending actions')
   const dayOne=await raw()
   const stats=s=>[s.day,s.block,s.energy,s.skill,s.money,s.progress[0]]
   assert.deepEqual(stats(JSON.parse(dayOne)),[1,0,100,0,350,0])
+  await click('Play now')
+  await click('Pause')
+  await click('Tutorial')
   assert.ok(await focused(button('Start tutorial')))
   await fits(guide.locator('button:visible'))
   await shot('offer')
@@ -237,8 +239,9 @@ async function check(touch){
   await perform('Journal',!touch)
   console.log(device,objectives.length,'primary buttons, explanations, locks, reviews and practice costs passed',position)
   await p.locator('#guideConfirm').getByRole('button',{name:'Finish tutorial'}).click()
-  assert.ok(await focused(p.locator('#hud')))
+  assert.ok(await focused(button('Tutorial')))
   assert.equal(await raw(),dayOne)
+  await click('Continue')
   await shot('hud')
   for(const [name,k,want] of [['Study','1',[1,1,80,1,350,0]],['Code','2',[1,2,40,4,350,1]],['Rest','3',[2,0,100,4,338,1]]]){
     if(touch) await click(name)
@@ -284,11 +287,9 @@ async function check(touch){
   await click('Start game')
   assert.equal(await raw(),saved)
   await click('Replace save')
-  await button('Skip tutorial').waitFor()
+  await button('Play now').waitFor()
   const low=await raw()
-  await click('Skip tutorial')
-  await shot('confirm')
-  await click('Leave tutorial')
+  await click('Play now')
   assert.ok(await focused(p.locator('#hud')))
   assert.equal(await raw(),low)
   assert.equal(await p.innerText('#blocks'),'· 2 left')

@@ -17,6 +17,9 @@ export function bind(canvas:HTMLCanvasElement, pick:(e:MouseEvent)=>Action|undef
   el('guide').onpointerdown=e=>{
     if(!(e.target as Element).closest('button')) e.preventDefault()
   }
+  el('essentials').onkeydown=e=>{
+    if(e.repeat && (e.key==='Enter'||e.key===' ')) e.preventDefault()
+  }
   el('guide').onkeydown=e=>{
     if(e.ctrlKey||e.metaKey||e.altKey) return
     if(e.repeat && ['Enter',' '].includes(e.key)) e.preventDefault()

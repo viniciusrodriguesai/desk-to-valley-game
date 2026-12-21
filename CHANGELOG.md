@@ -1,6 +1,13 @@
 # Desk to Valley changelog
 
-## Alpha 0.1 · Unreleased
+## Alpha 0.1.1 (2026-12-21)
+
+- Mark the last action block and show overnight recovery, living expenses, restored blocks and applicable support, chores and action credits. The laptop and tutorial show the same results where relevant.
+- Start with Play now or try one Study or Code action with Alex before entering live play. The practice session leaves the live save intact.
+- Show guidance on the first visit to Projects and Career. Keep all 36 tutorial lessons available from Main and Pause.
+- Preserve gameplay balance and version 3 save compatibility. The physical-phone retest is pending.
+
+## Alpha 0.1 (2026-12-20)
 
 - License original project materials to the extent the owner controls the rights under [MIT](LICENSE). Include the complete grant and upstream notices in the browser build. See [scope and exclusions](README.md#license-and-credits).
 

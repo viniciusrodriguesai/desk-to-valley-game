@@ -1,4 +1,4 @@
-import { apply, describe, finished, pending, portfolio, type Life } from './life.ts'
+import { apply, describe, finished, pending, portfolio, type Life, type Overnight } from './life.ts'
 import { contact, type Effect } from './events.ts'
 
 export const foundry='Copper Skylark Foundry'
@@ -117,7 +117,7 @@ export function action(s:Life,key:string){
   if(!d.blocked&&s.energy+(d.effect.energy??0)<0) d.blocked='Rest first'
   return d
 }
-export function take(s:Life,key:string):Life{
+export function take(s:Life,key:string,nights?:Overnight[]):Life{
   const d=action(s,key)
   if(!d||d.blocked) return s
   const c={...s.career,...d.changes}
@@ -138,7 +138,7 @@ export function take(s:Life,key:string):Life{
     message=roles[role]+' · '+(accepted?'Offer! '+positions[role].perk:feedback)+' · '+d.title
     if(accepted&&c.home&&(role==='employee'||role==='founder')) win=role
   }
-  const result=apply(next,d.effect,[message,describe(d.effect)].filter(Boolean).join(' · '))
+  const result=apply(next,d.effect,[message,describe(d.effect)].filter(Boolean).join(' · '),false,nights)
   if(win) c.win={route:win,elapsed:result.elapsed,continued:false}
   return result
 }

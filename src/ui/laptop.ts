@@ -1,10 +1,10 @@
-import { el } from './hud'
+import { el, overnightSummary } from './hud'
 import { link, careerPage, startup, meeting, arrival, ending } from './career'
 import { foundry, roles, take } from '../simulation/career.ts'
 import { contact } from '../simulation/events.ts'
 import { batch, blocks, choose, continueLife, describe, finished, focus, level, options,
   pending, planPreview, plans, portfolio, previewMove, projects, reason, step, tuning,
-  type Life, type Move, type Plan } from '../simulation/life.ts'
+  type Life, type Move, type Plan, type Overnight } from '../simulation/life.ts'
 
 const escapeText=(value:string)=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const planNames:Record<Plan,string>={
@@ -43,8 +43,8 @@ function today(s:Life){
     ${(['code','work','network','english','campus',s.enrolled?'leave':'enter','study','rest'] as Move[]).map(a=>activity(s,a)).join('')}
     <p class="foot">The last block ends the day and restores up to ${tuning.recharge} energy. Rest ends it early. Short on credits? Chores cover the gap for ${tuning.chores} energy.</p>`
 }
-function shelf(s:Life){
-  return `<h2>Portfolio</h2><p>Code adds one build to your selected project. Release it to unlock a perk.</p>`+
+function shelf(s:Life,introducing:boolean){
+  return `<h2>Portfolio</h2><p>${introducing?'Code adds progress to your active project. The bar shows how many builds remain.':'Code adds one build to your selected project. Release it to unlock a perk.'}</p>`+
     projects.map((p,i)=>{
       const n=s.progress[i],done=n===p.goal
       return `<article><strong>${p.name}</strong> · ${done?'Released':n?'Prototype':'Idea'} · ${n}/${p.goal}
@@ -77,6 +77,8 @@ function journal(s:Life){
 }
 export function laptop(commit:(next:Life)=>void,replay:()=>void){
   let state:Life,plan:Plan='balanced',days=7,page='today'
+  const seen=new Set<string>()
+  let introducing=false
   function planner(){
     const s=state
     const {state:result,stop}=planPreview(s,plan,days)
@@ -95,10 +97,16 @@ export function laptop(commit:(next:Life)=>void,replay:()=>void){
       ${notice(preview)}
       <div class="row"><button data-page="today">Cancel plan</button><button class="primary" id="runPlan" ${result===s?'disabled':''}>Run plan</button></div>`
   }
-  function render(target:string,receipt=''){
+  function render(target:string,receipt='',nights:Overnight[]=[]){
     const s=state
     const arriving=finished(s)&&!!s.career.win
+    const previous=page
     page=arriving?(target==='ending'?'ending':'arrival'):finished(s)?'summary':pending(s)&&target!=='journal'?'inbox':target
+    if(page!==previous){
+      introducing=(page==='projects'||page==='career')&&!seen.has(page)
+      if(introducing) seen.add(page)
+    }
+    const teach=introducing&&!receipt&&!nights.length
     dialog.classList.toggle('arrival',page==='arrival')
     dialog.querySelector('header')!.hidden=arriving
     el('clock').textContent=finished(s)?'Challenge complete':`Day ${s.day} · ${timeLeft(s)}`
@@ -109,25 +117,29 @@ export function laptop(commit:(next:Life)=>void,replay:()=>void){
       b.disabled=!!pending(s) && !['inbox','journal'].includes(b.dataset.page!)
     }
     const pages:Record<string,()=>string>={
-      career:()=>careerPage(s),startup:()=>startup(s),founder:()=>meeting(s,'founder'),
+      career:()=>careerPage(s,teach),startup:()=>startup(s),founder:()=>meeting(s,'founder'),
       local:()=>meeting(s,'local'),remote:()=>meeting(s,'remote'),employee:()=>meeting(s,'employee'),
       arrival:()=>arrival(s),ending:()=>ending(s,escapeText(s.character.name)),
-      today:()=>today(s),plans:planner,projects:()=>shelf(s),inbox:()=>inbox(s),journal:()=>journal(s),
+      today:()=>today(s),plans:planner,projects:()=>shelf(s,teach),inbox:()=>inbox(s),journal:()=>journal(s),
       summary:()=>`<h2>Your first 100 days</h2><p>${escapeText(s.character.name)} · ${s.money} credits · ${s.trust} trust with ${contact(s)}</p>
         ${summary(s)}<p>${projectLabel(s)}. Keep playing to pursue an on-site role or pitch your startup in Career.</p>
         <div class="row"><button id="replay">Replay</button><button id="keep" class="primary">Keep playing</button></div>${log(s)}`
     }
-    screen.innerHTML=notice(finished(s)?'':receipt)+pages[page]()
+    // Keep the current decision within reach even after a seven-day plan.
+    const latest=nights.at(-1)
+    const earlier=nights.length>1?'<h3>Earlier nights</h3>'+nights.slice(0,-1).map(overnightSummary).join(''):''
+    screen.innerHTML=(latest?overnightSummary(latest):'')+notice(finished(s)?'':receipt)+pages[page]()+earlier
     screen.scrollTop=0
     if(!dialog.open) dialog.showModal()
     dialog.oncancel=arriving?e=>e.preventDefault():null
     screen.focus({preventScroll:true})
   }
-  function change(next:Life,target:string,receipt=true){
+  function change(next:Life,target:string,nights:Overnight[]=[],receipt=true){
     if(next===state) return
     state=next
     commit(state)
-    render(target,receipt?last(state):'')
+    const action=receipt?last(state):''
+    render(target,nights.length?action.replace(/ · −\d+ living.*$/,''):action,nights)
   }
   dialog.onchange=e=>{
     const input=e.target as HTMLSelectElement
@@ -140,14 +152,15 @@ export function laptop(commit:(next:Life)=>void,replay:()=>void){
     const b=(e.target as Element).closest('button')
     if(!b || b.disabled) return
     const d=b.dataset
+    const nights:Overnight[]=[]
     if(b.id==='dismiss') dialog.close()
     else if(b.id==='story') render('ending')
-    else if(d.career) change(take(state,d.career),page)
+    else if(d.career) change(take(state,d.career,nights),page,nights)
     else if(d.page) render(d.page)
-    else if(d.move) change(step(state,d.move as Move),page)
-    else if(d.focus) change(focus(state,Number(d.focus)),'projects',false)
-    else if(d.choice) change(choose(state,Number(d.choice)),'inbox')
-    else if(b.id==='runPlan') change(batch(state,plan,days),'plans')
+    else if(d.move) change(step(state,d.move as Move,nights),page,nights)
+    else if(d.focus) change(focus(state,Number(d.focus)),'projects',[],false)
+    else if(d.choice) change(choose(state,Number(d.choice),nights),'inbox',nights)
+    else if(b.id==='runPlan') change(batch(state,plan,days,nights),'plans',nights)
     else if(b.id==='keep'){
       dialog.close()
       state=continueLife(state)
@@ -156,8 +169,8 @@ export function laptop(commit:(next:Life)=>void,replay:()=>void){
     }
     else if(b.id==='replay'){dialog.close();replay()}
   }
-  return (s:Life)=>{
+  return (s:Life,nights:Overnight[]=[])=>{
     state=s
-    render('today')
+    render('today','',nights)
   }
 }
