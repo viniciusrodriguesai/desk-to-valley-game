@@ -1,11 +1,12 @@
 import './ui/game.css'
 import { isNight, defaults, type Action } from './simulation/game.ts'
-import { begin, readLife, step, pending, finished, reason, type Life } from './simulation/life.ts'
+import { begin, readLife, step, pending, finished, reason, type Life, type Overnight } from './simulation/life.ts'
 import { laptop } from './ui/laptop'
 import { tutorial } from './ui/tutorial'
+import { essentials } from './ui/essentials'
 import { createView } from './render/app/view'
 import { bind } from './input/controls'
-import { show, el, feedback, update } from './ui/hud'
+import { show, el, feedback, update, newDay } from './ui/hud'
 import { drawSky } from './ui/sky'
 import { webglNotice } from './diagnostics/notice'
 
@@ -50,6 +51,7 @@ function start() {
     if(!storage) feedback('Could not save. Progress lasts this session.')
   }
   function commit(next:Life){
+    newDay()
     state=next
     render()
     feedback(next.journal.at(-1)?.split(' · ').slice(1,4).join(' · ')??'')
@@ -57,6 +59,7 @@ function start() {
   }
   const open=laptop(commit,()=>create(false))
   const guide=tutorial()
+  const introduce=essentials()
   function resume(){
     if(!state) return
     show('hud')
@@ -67,10 +70,12 @@ function start() {
   function perform(action:Action){
     if(!state) return
     if(pending(state)||finished(state)) return open(state)
-    const next=step(state,action)
+    const nights:Overnight[]=[]
+    const next=step(state,action,nights)
     if(next===state) return feedback(reason(state,action))
     commit(next)
-    if(pending(next)||finished(next)) open(next)
+    if(pending(next)||finished(next)) open(next,nights)
+    else if(nights.length) newDay(nights[0])
   }
   function refresh(){
     const {income,look}=preview()
@@ -95,7 +100,7 @@ function start() {
       state=begin(next,Math.floor(Math.random()*4294967296),bayHome())
       resume()
       save()
-      guide(el('hud'))
+      introduce()
     }
   })
   menu()

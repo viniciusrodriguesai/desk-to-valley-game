@@ -28,12 +28,12 @@ export function link(s:Life){
     gaps(s,'employee')[0]?'Interview for a role or start a company':'Interview at '+roles.employee
   return `<button class="line careerLink" data-page="career"><strong>Career ›</strong><span>${tip}</span></button>`
 }
-export function careerPage(s:Life){
+export function careerPage(s:Life,introducing:boolean){
   const c=s.career
   if(c.win) return link(s)+'<p>Keep building projects, working and meeting people. Start a new game from the menu to try another path.</p>'
   const move=c.applications.employee?.accepted||c.applications.founder?.accepted
   return `<h2>Road to the Bay</h2>
-    <p>${c.home?'You live in the Bay Area. Earn an on-site offer to win.':'Earn an on-site offer and move to the Bay Area. A remote job can fund the trip.'}</p>
+    <p>${introducing&&!move?'Choose an engineering job or startup path. Check the requirements below to plan your next actions.':c.home?'You live in the Bay Area. Earn an on-site offer to win.':'Earn an on-site offer and move to the Bay Area. A remote job can fund the trip.'}</p>
     ${resources(s)}
     ${move?'<h3>Plan your move</h3>'+button(s,'moveEmployee')+button(s,'moveFounder'):''}
     ${opportunity(s,'employee')}

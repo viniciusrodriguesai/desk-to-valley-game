@@ -220,6 +220,21 @@ dialog::backdrop { background:#090f29aa }
 dialog h2 { font-size:29px; margin:0 0 18px }
 dialog select { margin-bottom:22px }
 dialog .row .primary { width:auto; font-size:16px }
+#essentials { width:min(94vw,390px); padding:16px }
+#essentials h2 { margin:0 0 12px }
+#essentials button { min-height:44px; touch-action:manipulation }
+#tryEssentials { display:block; margin:auto; padding:0 16px }
+#essentialsPractice > .row button { padding:0 12px; font-size:14px }
+#essentialsBody { display:grid; margin:12px 0 8px }
+#essentialsBody > * { grid-area:1/1 }
+#essentialsChoice[inert] { visibility:hidden }
+#essentialsChoice h2 { margin-bottom:4px }
+#essentialsChoice p { margin-bottom:8px }
+#essentialsChoice button { flex:1; flex-direction:column; gap:2px; padding:4px 8px; font-size:14px }
+#essentialsChoice small { font-weight:500 }
+#essentialsResult { align-self:center; line-height:1.5 }
+#practiceDone { margin:0 }
+#practiceDone:disabled { visibility:hidden }
 #feedbackDialog { width:min(94vw,496px); font-size:15px; line-height:1.4 }
 #feedbackDialog h2 { margin:0 }
 #feedbackDialog p { font-size:inherit; margin:14px 0 }
@@ -296,6 +311,18 @@ dialog .row .primary { width:auto; font-size:16px }
   #appearance { gap:2px }
 }
 #blocks { color:#c5d5f2; font-weight:500 }
+#overnight { position:fixed; top:88px; left:26px; max-width:calc(100vw - 52px); pointer-events:none }
+.overnight {
+  background:var(--glass); color:var(--cream); border:var(--rim); border-radius:14px;
+  padding:10px 15px; line-height:1.5; font-size:15px; font-variant-numeric:tabular-nums
+}
+.overnight strong { color:var(--gold) }
+#overnight .overnight { box-shadow:var(--shadow) }
+#screen .overnight, #practiceNight .overnight { margin-bottom:10px; font-size:14px; padding:7px 12px }
+@media(max-width:640px),(max-height:560px) {
+  #overnight { top:62px; left:10px; max-width:calc(100vw - 20px) }
+  .overnight, #screen .overnight, #practiceNight .overnight { padding:6px 10px; font-size:13px; line-height:1.4 }
+}
 #stats span:last-of-type { color:var(--gold) }
 #openLaptop { background:#ffe09c; color:var(--ink) }
 #openLaptop.unread::before { content:""; border:3px solid var(--ink); background:#ff7753; position:absolute; right:-3px; top:-4px; width:12px; height:12px; border-radius:50% }

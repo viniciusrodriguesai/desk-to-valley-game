@@ -115,25 +115,34 @@ export function focus(s:Life,i:number):Life{
 function record(s:Life,text:string){
   return {...s,journal:[...s.journal,text].slice(-24)}
 }
-export function apply(s:Life,effect:Effect,message:string,rest=false):Life{
+// Transient receipts for committed actions. Never part of Life or its saved journal.
+export type Overnight={
+  from:number, to:number, blocks:number, recovered:number, energy:number,
+  bill:number, support:number, chores:number, credits:number
+}
+export function apply(s:Life,effect:Effect,message:string,rest=false,nights?:Overnight[]):Life{
   const next={...s}
   for(const k of Object.keys(effect) as (keyof Effect)[]) next[k]+=effect[k]!
   if(rest || next.block>=blocks(next)){
     next.block=0
     next.day++
     next.elapsed++
+    const bedtime=next.energy
     next.energy=rest?100:Math.min(100,next.energy+tuning.recharge)
+    const recovered=next.energy-bedtime
     const support=next.elapsed%7===0?s.resources.support:0
     const bill=Math.min(next.money+support,tuning.expenses)
     next.money+=support-bill
     if(bill<tuning.expenses) next.energy-=tuning.chores
+    nights?.push({from:s.day,to:next.day,blocks:blocks(next),recovered,energy:next.energy,
+      bill,support,chores:bedtime+recovered-next.energy,credits:effect.money??0})
     message+=` · −${bill} living`+(bill<tuning.expenses?' (chores covered the rest)':'')+
       (support?` · +${support} support`:'')+` · woke with ${next.energy} energy`
   }
   return record(next,`Day ${s.day} · ${message}`)
 }
 
-export function step(s:Life,a:Move):Life{
+export function step(s:Life,a:Move,nights?:Overnight[]):Life{
   if(reason(s,a)) return s
   const {pose,effect,name}=options(s)[a]
   const next={...s,pose}
@@ -152,10 +161,10 @@ export function step(s:Life,a:Move):Life{
       if(open>=0) next.active=open
     }
   }
-  return apply(next,effect,message,a==='rest')
+  return apply(next,effect,message,a==='rest',nights)
 }
 
-export function choose(s:Life,index:number):Life{
+export function choose(s:Life,index:number,nights?:Overnight[]):Life{
   const event=pending(s)
   if(!event || (index!==0&&index!==1)) return s
   const c=event.choices[index]
@@ -169,7 +178,7 @@ export function choose(s:Life,index:number):Life{
     effect.reputation=prize?6:1
     result+=prize?' The jury picked your team!':' No prize, but the demo found a user.'
   }
-  return apply(next,effect,result+' · '+describe(effect))
+  return apply(next,effect,result+' · '+describe(effect),false,nights)
 }
 
 export const plans={
@@ -177,21 +186,24 @@ export const plans={
   classes:['campus','work'],language:['english','code'],shifts:['work','work']
 } as const
 export type Plan=keyof typeof plans
-export function batch(s:Life,plan:Plan,days:number){
-  return planPreview(s,plan,days).state
+export function batch(s:Life,plan:Plan,days:number,nights?:Overnight[]){
+  return planPreview(s,plan,days,nights).state
 }
 type Stop='requirement'|'complete'|'challenge'|'prototype'|'message'|'release'
-export function planPreview(s:Life,plan:Plan,days:number):{state:Life,stop:Stop}{
+export function planPreview(s:Life,plan:Plan,days:number,nights?:Overnight[]):{state:Life,stop:Stop}{
   if(!Object.hasOwn(plans,plan)||!Number.isInteger(days)||days<1||days>tuning.limit) return {state:s,stop:"requirement"}
   let next=s
   while(next.day<s.day+days){
     const today=next.day
+    const openingBalance=next.money
     for(const a of [...plans[plan],'rest'] as const){
       if(next.day!==today) break
       const before=next
       const rule:Option=options(before)[a]
       const exhausted=before.energy+(rule.effect.energy??0)<0
-      next=step(before,exhausted && !rule.requires && before.money+(rule.effect.money??0)>=0?'rest':a)
+      next=step(before,exhausted && !rule.requires && before.money+(rule.effect.money??0)>=0?'rest':a,nights)
+      // Include earlier moves in this plan day, even when Rest closes it.
+      if(nights && next.day!==today) nights.at(-1)!.credits+=before.money-openingBalance
       if(next===before) return {state:next,stop:'requirement'}
       if(finished(next)) return {state:next,stop:'challenge'}
       if(pending(next)) return {state:next,stop:'message'}

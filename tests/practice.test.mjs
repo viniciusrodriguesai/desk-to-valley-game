@@ -94,3 +94,12 @@ test('restart at any lesson restores only that session to the first HUD topic',(
     assert.deepEqual(stats(second.state),checkpoints[4])
   }
 })
+
+test('practice Rest reports the new day without touching a live character',()=>{
+  const run=createPractice(), nights=[]
+  for(const label of actions){
+    run.execute(label,nights)
+    if(label==='Rest') break
+  }
+  assert.deepEqual(nights.map(n=>[n.from,n.to,n.recovered,n.energy]),[[1,2,60,100]])
+})

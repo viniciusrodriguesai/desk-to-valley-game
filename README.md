@@ -1,6 +1,6 @@
 # Desk to Valley
 
-**Alpha 0.1** · Created and maintained by Vinicius Rodrigues (@viniciusrodriguesai)
+**Alpha 0.1.1** · Created and maintained by Vinicius Rodrigues (@viniciusrodriguesai)
 
 *Different beginnings. One destination.*
 
@@ -21,7 +21,7 @@ Win by earning an on-site offer or accelerator invitation and living in the Bay 
 
 ## Play a day
 
-Choose **New Game** to create a character. Try the optional 36-step **Tutorial** with Alex, a separate practice character. Practice Study, Code, Rest and Network without changing your saved game. You can reopen the guide from the main or pause menu.
+Choose **New Game** to create a character, then **Play now** or **Try essentials**. Try one Study or Code action with Alex in a separate practice session. Your live save stays intact. Projects and Career give guidance when you first open them. The full **Tutorial** remains available from the main and pause menus with all 36 lessons.
 
 | Key | Click or tap | What happens |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Choose **New Game** to create a character. Try the optional 36-step **Tutorial**
 | L | Laptop button | Open activities, plans, projects, career, inbox and journal |
 | Esc | Pause during play | Return to the menu |
 
-Your background gives you two or three action blocks a day. Living expenses cost 12 credits each evening. A shortfall costs energy through chores. Freelance for cash, train at university or network to build trust. Preview a one-, three- or seven-day routine under **Plans**. A message, milestone or unmet requirement can interrupt it. Check **Inbox** for decisions.
+Your background gives you two or three action blocks a day. Living expenses cost 12 credits each evening. A shortfall costs energy through chores. The last block is marked, and the overnight summary shows recovery, living costs and any support or chores. Freelance for cash, train at university or network to build trust. Preview a one-, three- or seven-day routine under **Plans**. A message, milestone or unmet requirement can interrupt it. Check **Inbox** for decisions.
 
 If you finish 100 days before winning, review the recap and choose **Keep playing** or **Replay**. You can also keep playing after a win.
 
@@ -66,6 +66,8 @@ In a second terminal, set `QA_URL` to `http://127.0.0.1:4175/` so all gameplay c
 
 ```sh
 npm run playtest
+node tests/onboarding-browser.mjs
+node tests/overnight-browser.mjs
 node tests/tutorial-browser.mjs
 node --experimental-strip-types tests/career-browser.mjs
 node tests/branding.mjs
@@ -92,7 +94,7 @@ Feedback is disabled without a valid `DESK_FEEDBACK_URL`. For an authorized buil
 
 ## Status and limitations
 
-- Alpha 0.1 is under local review. Desktop and mobile emulation have been exercised in Chrome. Physical phones and other browser engines still need verification.
+- Chrome desktop and touch emulation were used to test this release. The physical-phone retest and checks in other browser engines are pending. Human enjoyment has not been validated.
 - Progress stays in one browser profile and origin. Changing host or port changes which save is visible. Clearing site data can erase progress. If storage is unavailable, progress can be limited to the session.
 - WebGL 2 is required. If graphics are lost, restore hardware acceleration if needed and reload to resume. Small screens may require scrolling within a decision.
 - The default build targets the site root. A project subdirectory needs a matching Vite base path.

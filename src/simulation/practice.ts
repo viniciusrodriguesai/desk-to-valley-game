@@ -1,5 +1,5 @@
 import { createGame, defaults } from './game.ts'
-import { begin, step } from './life.ts'
+import { begin, step, type Overnight } from './life.ts'
 
 export const hudTopics=['Day','Blocks','Energy','Skill','Credits','Pause'] as const
 export const sections={
@@ -26,8 +26,12 @@ export { parents }
 const moves={Study:'study',Code:'code',Rest:'rest',Network:'network'} as const
 
 // No live character, commit callback or storage dependency.
+export function practiceLife(){
+  return begin(createGame(defaults)!,27)
+}
+
 export function createPractice(){
-  const initial=begin(createGame(defaults)!,27)
+  const initial=practiceLife()
   let state=initial, index=0, selected=objectives[0]
   function advance(){
     index++
@@ -46,9 +50,9 @@ export function createPractice(){
     select(label:string){
       if(this.isUnlocked(label)) selected=label
     },
-    execute(label:string){
+    execute(label:string,nights?:Overnight[]){
       if(label!==selected||label!==this.target) return
-      if(this.practical) state=step(state,moves[label as keyof typeof moves])
+      if(this.practical) state=step(state,moves[label as keyof typeof moves],nights)
       advance()
     },
     restart(){

@@ -7,7 +7,7 @@ const server = process.env.QA_URL ? null : await createServer({ server: { host: 
 await server?.listen()
 const url = process.env.QA_URL || server.resolvedUrls.local[0]
 const browser = await chromium.launch({ channel: process.env.BROWSER || 'chrome' })
-const evidence='evidence/fast04d.1/regression'
+const evidence=process.env.QA_EVIDENCE||'evidence/fast04d.1/regression'
 await mkdir(evidence, { recursive: true })
 const errors = []
 async function open(options = {}) {
@@ -79,8 +79,7 @@ try {
   assert.equal(await saved(p),null)
   await p.keyboard.press('Escape')
   await start(p,'middle','Jo')
-  await button(p,'Skip tutorial').click()
-  await button(p,'Leave tutorial').click()
+  await button(p,'Play now').click()
   assert.equal((await saved(p)).character.name,'Jo')
   await checkHud(p,1,100,0)
   await shot(p,'bedroom')
@@ -164,8 +163,7 @@ try {
     await p.keyboard.press('Escape')
     await start(p,income,'Rin')
     await button(p,'Replace save').click()
-    await button(p,'Skip tutorial').click()
-    await button(p,'Leave tutorial').click()
+    await button(p,'Play now').click()
     await p.locator('#stats').waitFor()
     assert.equal((await saved(p)).character.income,income)
     await checkHud(p,1,100,0)
@@ -208,8 +206,7 @@ try {
   await button(p,'Start game').click()
   assert.deepEqual(await saved(p),last)
   await button(p,'Replace save').click()
-  await button(p,'Skip tutorial').click()
-  await button(p,'Leave tutorial').click()
+    await button(p,'Play now').click()
   await p.locator('#stats').waitFor()
   assert.equal((await saved(p)).elapsed,0)
   await p.evaluate(k=>localStorage.setItem(k,'{"version":1,"day":4,"energy":80,"skill":8}'),key)
@@ -231,8 +228,7 @@ try {
   await button(phone,'New Game').tap()
   await shot(phone,'mobile-creation')
   await button(phone,'Start game').tap()
-  await button(phone,'Skip tutorial').tap()
-  await button(phone,'Leave tutorial').tap()
+  await button(phone,'Play now').tap()
   assert.match(await phone.locator('[data-action=code]').innerText(),/40/)
   await phone.touchscreen.tap(106,430)
   await checkHud(phone,2,100,0)
