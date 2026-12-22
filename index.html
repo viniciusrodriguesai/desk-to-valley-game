@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#182444">
   <link rel="icon" href="data:,">
-  <title>Desk to Valley — Alpha 0.2</title>
-  <meta name="description" content="Desk to Valley — Alpha 0.2. Different beginnings. One destination. Build a tech career or launch a startup from your bedroom and make your way to the Bay Area.">
+  <title>Desk to Valley — Alpha 0.2.1</title>
+  <meta name="description" content="Desk to Valley — Alpha 0.2.1. Different beginnings. One destination. Build a tech career or launch a startup from your bedroom and make your way to the Bay Area.">
 </head>
 <body>
   <div id="sky" aria-hidden="true"></div>
-  <canvas aria-label="Isometric bedroom"></canvas>
+  <canvas aria-label="3D bedroom"></canvas>
   <main id="menu" aria-labelledby="game-title">
     <img src="/bridge.svg" alt="" width="240" height="120">
     <h1 id="game-title">Desk to Valley</h1>
@@ -188,6 +188,12 @@
       </div>
     </div>
   </section>
+  <div id="roomCamera" role="group" aria-label="Room camera" hidden>
+    <span>Drag to rotate</span>
+    <button type="button" data-angle="-14" aria-label="Rotate room left" title="Rotate room left">&#8249;</button>
+    <button type="button">Reset view</button>
+    <button type="button" data-angle="14" aria-label="Rotate room right" title="Rotate room right">&#8250;</button>
+  </div>
   <div role="alert" hidden></div>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
     <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 1V3M12 21V23M1 12H3M21 12H23M4 4L5.5 5.5M18.5 18.5L20 20M4 20L5.5 18.5M18.5 5.5L20 4"/></symbol>

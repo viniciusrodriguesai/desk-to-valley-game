@@ -30,10 +30,13 @@ function start() {
   if(state) history.record(state)
   bindJourneyHistory(history,()=>state)
   const resumeButton=el('continue') as HTMLButtonElement
+  const cameraControls=el('roomCamera')
   function menu(){
     const fromCreator=!form.hidden
     show('menu')
-    canvas.style.cursor='default'
+    canvas.style.cursor=''
+    cameraControls.dataset.screen='menu'
+    cameraControls.hidden=false
     resumeButton.disabled=!state
     resumeButton.classList.toggle('primary',!!state)
     el('new').classList.toggle('primary',!state)
@@ -48,6 +51,8 @@ function start() {
     update(state)
     const arriving=!!state.career.win&&finished(state)
     el('hud').hidden=arriving
+    cameraControls.dataset.screen='bedroom'
+    cameraControls.hidden=arriving
     view!.draw(arriving?'bay':'hud',state.character.income,state.pose,state.look,isNight(state))
   }
   function save(){
@@ -94,6 +99,7 @@ function start() {
   }
   function create(random:boolean){
     show('creator')
+    cameraControls.hidden=true
     populate(random)
     const idea=el('replayIdea')
     idea.textContent=replaySuggestion(history.list()[0])
@@ -102,7 +108,7 @@ function start() {
     if(!random) form.querySelector('input')!.select()
   }
   bind(canvas,view.pick,{
-    menu,resume,perform,quality:view.quality,preview:refresh,create,guide,
+    menu,resume,perform,quality:view.quality,orbit:view.orbit,preview:refresh,create,guide,
     laptop:()=>{if(state) open(state)},
     submit(confirmed=false){
       const next=draft()

@@ -135,11 +135,11 @@ try {
   await p.keyboard.press('3')
   await checkHud(p,2,100,4)
   await shot(p,'rest')
-  await p.mouse.move(740,337)
+  await p.mouse.move(707,373)
   assert.match(await p.locator('#hint').innerText(),/Study/)
-  await p.mouse.click(740,337) // open book
+  await p.mouse.click(707,373) // open book
   await checkHud(p,2,80,5)
-  await p.mouse.click(830,326) // screen
+  await p.mouse.click(777,354) // screen
   await checkHud(p,2,40,8)
   assert.doesNotMatch(await p.locator('#laptop').innerText(),/1 blocks left/)
   await shot(p,'event')
@@ -152,7 +152,7 @@ try {
   assert.equal((await saved(p)).flags.feedback,1)
   await shot(p,'outcome')
   await p.keyboard.press('Escape')
-  await p.mouse.click(539,500) // duvet
+  await p.mouse.click(555,533) // duvet
   await checkHud(p,3,100,10)
   await p.keyboard.press("Escape")
   await p.setViewportSize({width: 844, height:390})

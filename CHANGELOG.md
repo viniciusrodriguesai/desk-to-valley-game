@@ -1,5 +1,11 @@
 # Desk to Valley changelog
 
+## Alpha 0.2.1
+
+- The main menu and playable bedroom now use a perspective camera. Drag the room with a mouse or finger, or use the Room camera buttons with a keyboard. Reset view restores the opening angle.
+- The camera moves on input and stops when you let go. Camera movement never spends an action. Click or tap the computer, desk, bookshelf or bed to play as before.
+- Existing local saves remain compatible. The two routes to the Bay Area, milestones, challenges, journey history and feedback are included.
+
 ## Alpha 0.2
 
 - Relocation costs 500 credits from outside the United States and 240 from within it. Both endings still require reaching the Bay Area.

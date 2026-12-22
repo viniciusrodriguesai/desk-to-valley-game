@@ -1,6 +1,6 @@
 # Desk to Valley
 
-**Alpha 0.2** · Created and maintained by Vinicius Rodrigues (@viniciusrodriguesai)
+**Alpha 0.2.1** · Created and maintained by Vinicius Rodrigues (@viniciusrodriguesai)
 
 *Different beginnings. One destination.*
 
@@ -20,6 +20,8 @@ Win by earning an on-site offer or accelerator invitation and living in the Bay 
 ![The employee route arrival screen with the Bay skyline and suspension bridge](docs/screenshots/bay-area.png)
 
 ## Play a day
+
+Drag the bedroom left or right on the main menu or during play. The room camera buttons also rotate the view and **Reset view** returns to the opening angle.
 
 Choose **New Game** to create a character, then **Play now** or **Try essentials**. Try one Study or Code action with Alex in a separate practice session. Your live save stays intact. Projects and Career give guidance when you first open them. The full **Tutorial** remains available from the main and pause menus with all 36 lessons.
 
@@ -68,6 +70,7 @@ In a second terminal, set `QA_URL` to `http://127.0.0.1:4175/` so all gameplay c
 
 ```sh
 npm run playtest
+node tests/camera-browser.mjs
 node tests/onboarding-browser.mjs
 node tests/overnight-browser.mjs
 node tests/tutorial-browser.mjs

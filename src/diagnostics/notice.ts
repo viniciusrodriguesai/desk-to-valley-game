@@ -7,4 +7,5 @@ export function webglNotice() {
   document.getElementById('creator')!.hidden=true
   document.getElementById('hud')!.hidden = true
   document.getElementById('menu')!.hidden = true
+  document.getElementById('roomCamera')!.hidden = true
 }
