@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#182444">
   <link rel="icon" href="data:,">
-  <title>Desk to Valley — Alpha 0.1.1</title>
-  <meta name="description" content="Desk to Valley — Alpha 0.1.1. Different beginnings. One destination. Build a tech career or launch a startup from your bedroom and make your way to the Bay Area.">
-  <script type="module" crossorigin src="/desk-to-valley-game/assets/index-tJhq2nCr.js"></script>
-  <link rel="stylesheet" crossorigin href="/desk-to-valley-game/assets/index-C0Kq3ojD.css">
+  <title>Desk to Valley — Alpha 0.2</title>
+  <meta name="description" content="Desk to Valley — Alpha 0.2. Different beginnings. One destination. Build a tech career or launch a startup from your bedroom and make your way to the Bay Area.">
+  <script type="module" crossorigin src="/desk-to-valley-game/assets/index-CMmzA_W3.js"></script>
+  <link rel="stylesheet" crossorigin href="/desk-to-valley-game/assets/index-DEWgFs37.css">
 </head>
 <body>
   <div id="sky" aria-hidden="true"></div>
@@ -23,6 +23,7 @@
       <button id="settings">Settings</button>
       <button id="feedback" aria-haspopup="dialog">Feedback</button>
       <button id="tutorial" aria-haspopup="dialog">Tutorial</button>
+      <button id="openHistory" aria-haspopup="dialog">Journey history</button>
     </div>
     <small id="slot"></small>
   </main>
@@ -30,7 +31,8 @@
     <div class="row"><button type="button" id="back">‹ Back</button>
       <button type="button" id="random">Randomize</button></div>
     <h2 id="heading">Your beginning</h2>
-    <p>Start your journey to Silicon Valley.</p>
+    <p>Reach the Bay Area through an on-site engineering job or a startup accelerator.</p>
+    <p id="replayIdea" hidden></p>
     <div class="fields">
       <label>Name<input name="name" required maxlength="30" autocomplete="off" pattern=".*\S.*"></label>
       <label>Age<input name="age" type="number" required min="18" max="120"></label>
@@ -129,10 +131,27 @@
   </dialog>
   <dialog id="confirm" aria-labelledby="warning">
     <h2 id="warning">Replace saved game?</h2>
-    <p>Your previous progress will be lost.</p>
+    <p id="replaceNotice">Your previous progress will be lost.</p>
     <form method="dialog" class="row">
       <button autofocus value="cancel">Cancel</button>
       <button value="replace" class="primary">Replace save</button>
+    </form>
+  </dialog>
+  <dialog id="journeyHistory" aria-labelledby="historyTitle">
+    <form method="dialog" class="row">
+      <h2 id="historyTitle">Journey history</h2>
+      <button autofocus>Close</button>
+    </form>
+    <div id="historyEntries"></div>
+    <p id="historyStatus" role="status" hidden></p>
+    <button id="clearHistory" aria-haspopup="dialog">Clear history</button>
+  </dialog>
+  <dialog id="historyConfirm" aria-labelledby="clearHistoryTitle">
+    <h2 id="clearHistoryTitle">Clear journey history?</h2>
+    <p>Remove the completed journeys stored in this browser. Your active game will still be available.</p>
+    <form method="dialog" class="row">
+      <button value="cancel" autofocus>Cancel</button>
+      <button value="clear" class="primary">Clear journeys</button>
     </form>
   </dialog>
   <dialog id="laptop" aria-labelledby="screenTitle">
@@ -157,7 +176,10 @@
       <span aria-label="Credits">¢ <b id="money"></b></span>
       <button id="pause" aria-label="Pause" title="Menu (Esc)"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
     </div>
-    <div id="overnight" role="status" aria-atomic="true"></div>
+    <div id="hudReceipts">
+      <div id="overnight" role="status" aria-atomic="true"></div>
+      <div id="milestoneToast" role="status" aria-atomic="true"></div>
+    </div>
     <div id="controls">
       <div id="hint" role="status" aria-live="polite"></div>
       <div id="actions">
