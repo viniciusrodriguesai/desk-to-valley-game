@@ -1,5 +1,5 @@
 import { createPractice, hudTopics, parents, sections, type Topic } from '../simulation/practice.ts'
-import { foundry } from '../simulation/career.ts'
+import { foundry, relocationCosts } from '../simulation/career.ts'
 import { blocks, previewMove, projects, type Life, type Overnight } from '../simulation/life.ts'
 import { el, feedback, overnightSummary } from './hud'
 
@@ -38,7 +38,7 @@ function explanations(s:Life):Record<string,string>{
     AlderPivot:'Interview for local support work. An accepted offer turns Freelance into Local shift and adds 18 credits per shift.',
     BrackenSpoke:'Interview for remote web work. Remote shift adds 40 credits per shift. Only your best rate applies. Remote work alone cannot win.',
     'Visit as a tourist':'A round trip costs 90 credits and one block. Your residence stays the same, so visiting cannot win.',
-    'Plan your move':'After an on-site offer or accelerator invitation, use Career to move. Budget 240 credits from the US or 600 from abroad. Already in the Bay Area? The offer wins immediately.',
+    'Plan your move':`After an on-site offer or accelerator invitation, use Career to move. Budget ${relocationCosts.domestic} credits from the US or ${relocationCosts.international} from abroad. Already in the Bay Area? The offer wins immediately.`,
     Inbox:'Answer pending invitations before acting again. Compare costs before choosing. A release and 3 trust can earn a peer referral from day 65.',
     Journal:'Review your history, choices, English, communication, reputation and releases. You can still open Journal while an invitation is waiting.'
   } satisfies Record<Topic,string>

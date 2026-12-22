@@ -89,7 +89,7 @@ test('tourism and an offer still require a funded move, then continuation keeps 
   assert.equal(offered.career.win,null)
   let poor={...offered,money:0}
   assert.equal(take(poor,'moveEmployee'),poor)
-  for(let i=0;i<24&&poor.money<600;i++) poor=life.pending(poor)?life.choose(poor,1):life.step(poor,poor.energy<25?'rest':'work')
+  for(let i=0;i<24&&poor.money<500;i++) poor=life.pending(poor)?life.choose(poor,1):life.step(poor,poor.energy<25?'rest':'work')
   const won=take(poor,'moveEmployee')
   assert.equal(won.career.win?.route,'employee')
   assert.ok(won.money<poor.money)
@@ -184,19 +184,47 @@ test('changing direction keeps validated evidence and the chosen offer determine
   assert.equal(take(both,'moveFounder').career.win?.route,'founder')
 })
 
-test('US residence outside the Bay still requires the domestic move even for a foreign national',()=>{
-  const s=take(ready(27,{origin:'IN',residence:'US'}),'employee0')
-  assert.equal(s.career.win,null)
-  const short={...s,money:239}
-  assert.equal(take(short,'moveEmployee'),short)
-  assert.equal(take({...s,money:240},'moveEmployee').money,0)
-})
+for(const [residence,cost] of [['BR',500],['US',240]]){
+  for(const [route,move] of [['employee','moveEmployee'],['founder','moveFounder']]){
+    test(`${route} relocation from ${residence} requires the offer and exactly ${cost} credits`,()=>{
+      const start=ready(27,{origin:'IN',residence})
+      assert.equal(take(start,move),start)
+      const applicant=route==='founder'?take(build(start),'trial'):start
+      const offer=take(applicant,route+'0')
+      assert.equal(result(offer,route)?.accepted,true)
+      assert.equal(offer.career.win,null)
+      const morning=offer.block?life.step(offer,'rest'):offer
+
+      for(const balance of [cost-1,cost,cost+1]){
+        const saved={...morning,money:balance}
+        const state=reload(saved)
+        assert.deepEqual(state,saved)
+        const decision=jobs.action(state,move)
+        const next=take(state,move)
+        if(balance<cost){
+          assert.match(decision.blocked,/Earn 1 more credits/)
+          assert.equal(next,state)
+        }else{
+          assert.equal(decision.blocked,'')
+          assert.equal(next.money,balance-cost)
+          assert.equal(next.block,1)
+          assert.equal(next.career.win?.route,route)
+          assert.deepEqual(reload(next),next)
+        }
+        assert.equal(decision.effect.money,-cost)
+      }
+    })
+  }
+}
 test('victory on the last block of day 100 takes precedence and continuing beyond day 100 reloads',()=>{
   const offer=take(ready(),'employee0')
-  const last={...offer,block:2,elapsed:99,day:100,
+  const last={...offer,money:500,block:2,elapsed:99,day:100,
     flags:{peer:0,hack:0,family:0,rejection:0,workshop:0,referral:0,showcase:0,feedback:0}}
-  const won=take(last,'moveEmployee')
+  const nights=[]
+  const won=take(last,'moveEmployee',nights)
   assert.equal(won.career.win?.elapsed,100)
+  assert.equal(won.money,0)
+  assert.deepEqual(nights.map(({bill,chores,credits})=>({bill,chores,credits})),[{bill:0,chores:15,credits:-500}])
   assert.ok(life.finished(won))
   const later=life.step(life.continueLife(won),'rest')
   assert.equal(later.elapsed,101)

@@ -1,10 +1,12 @@
-import { blocks, pending, finished, previewMove, reason, type Life, type Overnight } from '../simulation/life.ts'
+import { blocks, pending, finished, opportunities, previewMove, reason, type Life, type Overnight } from '../simulation/life.ts'
 import { activities, type Action } from '../simulation/game.ts'
+import { milestones, type Milestone } from '../simulation/milestones.ts'
 
 export const el = (id:string)=>document.getElementById(id)!
 export const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-action]')]
 export function show(screen:'menu'|'creator'|'hud') {
   newDay()
+  milestoneToast()
   for(const id of ['menu','creator','hud']) el(id).hidden=id!==screen
 }
 let current:Life
@@ -13,7 +15,10 @@ export function update(state:Life) {
   const left=blocks(state)-state.block
   el('blocks').textContent=left===1?'· Last block':`· ${left} left`
   el('blocks').title='Time blocks remaining today'
-  el('openLaptop').classList.toggle('unread',!!pending(state)||finished(state))
+  const laptop=el('openLaptop')
+  const waiting=opportunities(state).length>0
+  laptop.classList.toggle('unread',!!pending(state)||finished(state)||waiting)
+  laptop.setAttribute('aria-description',waiting?'Open the Inbox to review available opportunities':'')
   el('money').textContent=String(state.money)
   for(const button of buttons){
     const a=button.dataset.action as Action
@@ -36,6 +41,18 @@ export function newDay(night?:Overnight){
   clearTimeout(morningTimer)
   el('overnight').innerHTML=night?overnightSummary(night):''
   if(night) morningTimer=window.setTimeout(()=>newDay(),6000)
+}
+export function milestoneNotice(earned:readonly Milestone[]){
+  if(!earned.length) return ''
+  const titles=earned.slice(0,2).map(id=>milestones[id].title).join(' · ')
+  return `<div class="milestone-note"><strong>${earned.length===1?'Milestone':'Milestones'}</strong><br>
+    ${titles}${earned.length>2?' · +'+(earned.length-2)+' in Journey':''}</div>`
+}
+let milestoneTimer:number
+export function milestoneToast(earned:readonly Milestone[]=[]){
+  clearTimeout(milestoneTimer)
+  el('milestoneToast').innerHTML=milestoneNotice(earned)
+  if(earned.length) milestoneTimer=window.setTimeout(milestoneToast,6500)
 }
 let message = ''
 let timeout:number

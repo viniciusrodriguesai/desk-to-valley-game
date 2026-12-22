@@ -1,6 +1,6 @@
 import {compare,stats} from './policies.mjs'
 import {pending,portfolio,batch,step,choose,finished} from '../src/simulation/life.ts'
-import {take} from '../src/simulation/career.ts'
+import {action,take} from '../src/simulation/career.ts'
 import assert from 'node:assert/strict'
 
 export function decide(s,route){
@@ -10,8 +10,8 @@ export function decide(s,route){
   if(route==='repeat') return ['plan','balanced']
   const founder=route==='founder'
   if(a[route]?.accepted){
-    if(s.money<600) return ['plan','shifts']
-    return ['career',founder?'moveFounder':'moveEmployee']
+    const move=founder?'moveFounder':'moveEmployee'
+    return action(s,move).blocked?['plan','shifts']:['career',move]
   }
   if(s.energy<30) return ['move','rest']
   if(s.money<100) return ['plan','shifts']
