@@ -31,7 +31,7 @@ try {
   assert.doesNotMatch(journal,/Novalume/)
   await p.click('#dismiss')
   await p.keyboard.press('Escape')
-  assert.equal(await p.title(),'Desk to Valley — Alpha 0.2')
+  assert.equal(await p.title(),'Desk to Valley — Alpha 0.2.1')
   assert.ok(await p.getByRole('main',{name:'Desk to Valley',exact:true}).isVisible())
   assert.equal(await p.innerText('h1'),'Desk to Valley')
   assert.match(await p.locator('meta[name=description]').getAttribute('content'),/Desk to Valley/)

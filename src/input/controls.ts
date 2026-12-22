@@ -7,9 +7,15 @@ const shortcuts:Record<string,Action> = { '1':'study', '2':'code', '3':'rest' }
 export function bind(canvas:HTMLCanvasElement, pick:(e:MouseEvent)=>Action|undefined, commands:{
   laptop:()=>void, menu:()=>void, resume:()=>void, create:(random:boolean)=>void, preview:()=>void,
   submit:(confirmed?:boolean)=>void, perform:(action:Action)=>void, quality:(low:boolean)=>void,
-  guide:(from:HTMLElement)=>void
+  guide:(from:HTMLElement)=>void, orbit:(delta:number|null)=>void
 }) {
-  const playing = ()=>!el('hud').hidden && !document.querySelector('dialog[open]')
+  const modalOpen = ()=>!!document.querySelector('dialog[open]')
+  const playing = ()=>!el('hud').hidden && !modalOpen()
+  const cameraControls=el('roomCamera')
+  const canOrbit=()=>!cameraControls.hidden && !modalOpen()
+  for(const button of cameraControls.querySelectorAll('button')){
+    button.onclick=()=>{if(canOrbit()) commands.orbit(button.dataset.angle ? Number(button.dataset.angle) : null)}
+  }
   const settings=el('options') as HTMLDialogElement
   const confirm=el('confirm') as HTMLDialogElement
   el('openLaptop').onclick=commands.laptop
@@ -71,15 +77,46 @@ export function bind(canvas:HTMLCanvasElement, pick:(e:MouseEvent)=>Action|undef
     b.onpointerenter=b.onfocus=()=>hint(action)
     b.onpointerleave=b.onblur=()=>hint()
   }
+  let press:{id:number,x:number,y:number,dragged:boolean}|undefined
+  let suppressClick=false
+  canvas.onpointerdown=e=>{
+    if(!e.isPrimary || e.button!==0 || !canOrbit()) return
+    suppressClick=false
+    press={id:e.pointerId,x:e.clientX,y:e.clientY,dragged:false}
+    canvas.setPointerCapture(e.pointerId)
+  }
+  function release(e:PointerEvent){
+    if(press?.id!==e.pointerId) return
+    press=undefined
+    canvas.classList.remove('orbiting')
+  }
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=release
   canvas.onclick=e=>{
-    if(!playing()) return
+    if(suppressClick || !playing()) return
     const action=pick(e)
     if(action) commands.perform(action)
   }
   canvas.onpointermove=e=>{
+    if(press?.id===e.pointerId){
+      if(!canOrbit()){
+        suppressClick=true
+        release(e)
+        return
+      }
+      const dx=e.clientX-press.x
+      if(press.dragged || Math.hypot(dx,e.clientY-press.y)>=7){
+        press.dragged=true
+        press.x=e.clientX
+        suppressClick=true
+        canvas.classList.add('orbiting')
+        hint()
+        commands.orbit(-dx*.2)
+        return
+      }
+    }
     if(!playing()) return
     const action=pick(e)
-    canvas.style.cursor=action?'pointer':'default'
+    canvas.style.cursor=action?'pointer':''
     hint(action)
   }
   canvas.onpointerleave=()=>hint()
