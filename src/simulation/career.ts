@@ -1,7 +1,10 @@
 import { apply, describe, finished, pending, portfolio, type Life, type Overnight } from './life.ts'
 import { contact, type Effect } from './events.ts'
+import { trackMilestones } from './milestones.ts'
+import { captureFinish } from './journeys.ts'
 
 export const foundry='Copper Skylark Foundry'
+export const relocationCosts={domestic:240,international:500} as const
 export const problems={
   stock:{name:'Corner shops',need:'Predict which produce will spoil.',skill:30,cost:45,
     feedback:'Shopkeepers saved a crate by checking your morning alerts.'},
@@ -84,9 +87,10 @@ function decision(s:Life,key:string):Decision|undefined{
     blocked:c.home||c.visited?'Already here or visited':'',effect:{money:-90,block:1},changes:{visited:true}}
   if(key==='moveEmployee'||key==='moveFounder'){
     const move=key==='moveEmployee'?'employee':'founder'
+    const cost=s.character.residence==='US'?relocationCosts.domestic:relocationCosts.international
     return {move,title:'Move for '+roles[move],detail:'On-site offer includes game authorization',
       blocked:c.home||!c.applications[move]?.accepted?'On-site offer required':'',
-      effect:{money:s.character.residence==='US'?-240:-600,block:1}}
+      effect:{money:-cost,block:1}}
   }
   if(!problem){
     if(key!=='stock'&&key!=='swap') return
@@ -140,5 +144,7 @@ export function take(s:Life,key:string,nights?:Overnight[]):Life{
   }
   const result=apply(next,d.effect,[message,describe(d.effect)].filter(Boolean).join(' · '),false,nights)
   if(win) c.win={route:win,elapsed:result.elapsed,continued:false}
-  return result
+  const releases=portfolio(result)
+  const tracked=trackMilestones(result,releases)
+  return win?captureFinish(tracked,releases):tracked
 }

@@ -5,7 +5,7 @@ import { preview } from 'vite'
 
 const server=process.env.QA_URL?null:await preview({preview:{host:'127.0.0.1',port:0}})
 const url=process.env.QA_URL||server.resolvedUrls.local[0]
-const dir='evidence/fast07b'
+const dir=process.env.QA_EVIDENCE||'evidence/fast07b'
 const key='valleybound.v1'
 const browser=await chromium.launch({channel:process.env.BROWSER||'chrome'})
 const errors=[]

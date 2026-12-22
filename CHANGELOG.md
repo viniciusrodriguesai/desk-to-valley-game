@@ -1,5 +1,13 @@
 # Desk to Valley changelog
 
+## Alpha 0.2
+
+- Relocation costs 500 credits from outside the United States and 240 from within it. Both endings still require reaching the Bay Area.
+- Five new activities offer ways to trade time and energy for income, communication, English or project progress. Ten contextual Inbox opportunities offer different choices, with slightly different opening days between new journeys.
+- **Career → Your journey** tracks 14 milestones and shows what each career route requires. Presenting a portfolio through a peer referral or demoing an MVP earns extra reputation.
+- The victory recap shows your starting profile, route, elapsed days, milestones and completed challenges. The main and pause menus keep up to 20 local finishes to compare. Start a new journey to get an optional suggestion for a different start.
+- The compact landscape menu keeps all buttons within reach. Existing saves can resume, and historical finishes import the facts the game can recover.
+
 ## Alpha 0.1.1 (2026-12-21)
 
 - Mark the last action block and show overnight recovery, living expenses, restored blocks and applicable support, chores and action credits. The laptop and tutorial show the same results where relevant.

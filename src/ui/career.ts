@@ -1,7 +1,8 @@
 import { action, foundry, gaps, positions, problems, roles, type Role } from '../simulation/career.ts'
-import { describe, level, portfolio, projects, type Life } from '../simulation/life.ts'
+import { describe, level, opportunities, portfolio, type Life } from '../simulation/life.ts'
+import { englishGoal, milestones } from '../simulation/milestones.ts'
 import { contact } from '../simulation/events.ts'
-import { origins } from '../simulation/game.ts'
+import { challengeGuide } from './journeys'
 
 const badge=`<div class="foundry"><i aria-hidden="true">✦</i><div><strong>${foundry}</strong><br>Fictional accelerator · Bay Area</div></div>`
 const resources=(s:Life)=>`<p class="facts">${s.money} credits · ${s.energy} energy · ${s.skill} programming · English ${level(s)} · ${s.communication} communication · ${portfolio(s)} released</p>`
@@ -30,12 +31,14 @@ export function link(s:Life){
 }
 export function careerPage(s:Life,introducing:boolean){
   const c=s.career
-  if(c.win) return link(s)+'<p>Keep building projects, working and meeting people. Start a new game from the menu to try another path.</p>'
+  const journey=`<button class="line journey-link" data-page="journey"><strong>Your journey ›</strong><span>Milestones and next steps</span></button>`
+  if(c.win) return link(s)+journey+'<p>Keep building projects, working and meeting people. Start a new game from the menu to try another path.</p>'
   const move=c.applications.employee?.accepted||c.applications.founder?.accepted
   return `<h2>Road to the Bay</h2>
     <p>${introducing&&!move?'Choose an engineering job or startup path. Check the requirements below to plan your next actions.':c.home?'You live in the Bay Area. Earn an on-site offer to win.':'Earn an on-site offer and move to the Bay Area. A remote job can fund the trip.'}</p>
     ${resources(s)}
     ${move?'<h3>Plan your move</h3>'+button(s,'moveEmployee')+button(s,'moveFounder'):''}
+    ${journey}
     ${opportunity(s,'employee')}
     <button class="answer" data-page="startup"><strong>Start a company · ${foundry}</strong>
       <span>${c.problem?problems[c.problem].name+' · '+(c.proof?'View pitch':c.mvp?'Find users':'Build an MVP'):'Choose a problem and validate your idea'}</span></button>
@@ -43,6 +46,57 @@ export function careerPage(s:Life,introducing:boolean){
     ${opportunity(s,'local')}${opportunity(s,'remote')}
     ${c.home||c.visited?'':button(s,'visit')}
     <p class="foot">Fictional employers, users, odds and authorization. Game rules only. No legal guidance.</p>`
+}
+function journeyRoute(s:Life,role:'employee'|'founder'){
+  const c=s.career, founder=role==='founder'
+  const move=action(s,founder?'moveFounder':'moveEmployee')
+  const project=c.problem&&problems[c.problem]
+  const mvp=action(s,'mvp')
+  const missing=gaps(s,role)
+  const offered=c.applications[role]?.accepted
+  let page=founder?'startup':'employee'
+  let next=missing.join(' · ')||(founder?'Pitch your validated MVP':'Interview at '+roles.employee)
+  if(founder&&c.proof) page='founder'
+  if(founder&&!c.proof){
+    next=!project?'Choose a problem and compare MVP requirements':
+      !c.mvp?[mvp?.blocked||'Build the MVP',mvp&&describe(mvp.effect)].filter(Boolean).join(' · '):
+      ['trial','pilot'].map(key=>{
+        const d=action(s,key)!
+        return d.title+' · '+[describe(d.effect),d.blocked].filter(Boolean).join(' · ')
+      }).join(' / ')
+  }
+  if(offered){
+    page='career'
+    next=['Plan your move',move&&describe(move.effect),move?.blocked].filter(Boolean).join(' · ')
+  }
+  return `<button class="answer journey-route" data-page="${page}"><strong>${founder?'Startup · '+foundry:'Employment · '+roles.employee}</strong>
+    <span>${next}</span></button>`
+}
+export function journeyPage(s:Life){
+  const language=englishGoal(s)
+  const shared=[
+    portfolio(s)===0?'Release a project to open new conversations':'',
+    language&&s.english<language.value?'Practice English to '+language.level:'',
+    !s.milestones.includes('trustedPeer')?'Build trust through feedback and shared work':'',
+  ].filter(Boolean)
+  const groups=[['shared','Across your journey'],['employee','Employment'],['founder','Startup']] as const
+  const earned=groups.map(([route,label])=>{
+    const entries=s.milestones.map(id=>milestones[id]).filter(m=>m.route===route)
+    if(!entries.length) return ''
+    return `<section class="journey-earned"><h3>${label}</h3><ul>${entries.map(m=>
+      `<li><strong>${m.title}</strong><span>${m.detail}</span></li>`).join('')}</ul></section>`
+  }).join('')
+  const offers=opportunities(s).filter(o=>['warmIntro','mockInterview','userCalls','demoNight'].includes(o.id))
+  return `<h2>Your journey</h2>
+    ${resources(s)}
+    ${s.career.win?link(s):`<h3>Possible next steps</h3>
+      ${shared.length?`<p class="journey-tip">${shared.join(' · ')}.</p>`:''}
+      ${journeyRoute(s,'employee')}${journeyRoute(s,'founder')}
+      ${offers.length?`<h3>Available in Inbox</h3>${offers.map(o=>
+        `<button class="line journey-link" data-invitation="${o.id}"><strong>${o.title}</strong><span>Open in Inbox ›</span></button>`).join('')}`:''}`}
+    <h3 class="journey-history-title">Milestones earned</h3>
+    ${earned||'<p>Your first milestone will appear here as you build, work and meet people.</p>'}
+    ${challengeGuide(s.journey?.previousRoute??null)}`
 }
 export function startup(s:Life){
   const c=s.career
@@ -80,19 +134,4 @@ export function arrival(s:Life){
   const w=s.career.win!
   return `<h2>Welcome to the Bay</h2><p>${roles[w.route]} · ${w.route==='employee'?'On-site engineer':'Founder in residence'}</p>
     <button class="primary" id="story">See your journey</button>`
-}
-export function ending(s:Life,name:string){
-  const c=s.career,w=c.win!,a=c.applications[w.route]!,founder=w.route==='founder'
-  const releases=projects.filter((p,i)=>s.progress[i]===p.goal).map(p=>p.name)
-  const declines=Object.values(c.applications).reduce((n,x)=>n+x.attempts-Number(x.accepted),0)
-  const choice=founder?(a.answer?'a rollout plan':'a user story'):(a.answer?'a team handoff':'a technical fix')
-  return `${founder?badge:''}<h2>You made it, ${name}!</h2>
-    <p class="facts">Victory · ${founder?'Founder':'Employee'} · ${w.elapsed} days elapsed</p>
-    <p>Origin · ${origins[s.character.origin]} · ${s.character.income} family income<br>
-      ${c.home?'Already based in the Bay Area':'Moved from '+origins[s.character.residence]+' to the Bay Area'}.</p>
-    <p>${founder?'You validated '+problems[c.problem!].name+' with a '+c.proof+'. ':''}You presented ${choice} and earned an in-person place at ${roles[w.route]}.</p>
-    ${releases.length?'<p>Released '+releases.join(', ')+' · English '+level(s)+'</p>':''}
-    ${declines?'<p>You kept going through '+declines+' declined application'+(declines===1?'':'s')+'.</p>':''}
-    ${c.partner?'<p>'+contact(s)+' became your cofounder.</p>':s.trust?'<p>'+contact(s)+' · '+s.trust+' trust earned together.</p>':''}
-    <div class="row"><button id="replay">Replay</button><button id="keep" class="primary">Keep playing</button></div>`
 }

@@ -9,7 +9,7 @@ export const lessons={
   Career:/Bay Area/i, LarkSpline:/interview/i, 'Start a company':/founder/i,
   'Build the MVP':/cofounder/i, 'Run a live trial':/user/i, 'Pay for a pilot':/80/,
   'Pitch your startup':/Copper Skylark Foundry/, AlderPivot:/local/i, BrackenSpoke:/remote/i,
-  'Visit as a tourist':/residence/i, 'Plan your move':/offer/i,
+  'Visit as a tourist':/residence/i, 'Plan your move':/240 credits from the US or 500 from abroad/i,
   Inbox:/trust/i, Journal:/history/i
 }
 export const actions=Object.keys(lessons)

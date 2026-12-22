@@ -1,12 +1,15 @@
 import './ui/game.css'
 import { isNight, defaults, type Action } from './simulation/game.ts'
-import { begin, readLife, step, pending, finished, reason, type Life, type Overnight } from './simulation/life.ts'
+import { beginJourney, readLife, step, pending, finished, reason, type Life, type Overnight } from './simulation/life.ts'
+import { newlyEarned } from './simulation/milestones.ts'
+import { journeyHistory } from './journeyHistory'
+import { bindJourneyHistory, replaySuggestion } from './ui/journeys'
 import { laptop } from './ui/laptop'
 import { tutorial } from './ui/tutorial'
 import { essentials } from './ui/essentials'
 import { createView } from './render/app/view'
 import { bind } from './input/controls'
-import { show, el, feedback, update, newDay } from './ui/hud'
+import { show, el, feedback, update, newDay, milestoneToast } from './ui/hud'
 import { drawSky } from './ui/sky'
 import { webglNotice } from './diagnostics/notice'
 
@@ -23,6 +26,9 @@ function start() {
   try { raw=localStorage.getItem(key) }
   catch { storage=false }
   let state=readLife(raw)
+  const history=journeyHistory(()=>localStorage)
+  if(state) history.record(state)
+  bindJourneyHistory(history,()=>state)
   const resumeButton=el('continue') as HTMLButtonElement
   function menu(){
     const fromCreator=!form.hidden
@@ -49,6 +55,7 @@ function start() {
     if(storage) try { localStorage.setItem(key,raw) }
     catch { storage=false }
     if(!storage) feedback('Could not save. Progress lasts this session.')
+    if(state) history.record(state)
   }
   function commit(next:Life){
     newDay()
@@ -73,9 +80,13 @@ function start() {
     const nights:Overnight[]=[]
     const next=step(state,action,nights)
     if(next===state) return feedback(reason(state,action))
+    const earned=newlyEarned(state,next)
     commit(next)
-    if(pending(next)||finished(next)) open(next,nights)
-    else if(nights.length) newDay(nights[0])
+    if(pending(next)||finished(next)) open(next,nights,earned)
+    else {
+      if(nights.length) newDay(nights[0])
+      if(earned.length) milestoneToast(earned)
+    }
   }
   function refresh(){
     const {income,look}=preview()
@@ -84,6 +95,9 @@ function start() {
   function create(random:boolean){
     show('creator')
     populate(random)
+    const idea=el('replayIdea')
+    idea.textContent=replaySuggestion(history.list()[0])
+    idea.hidden=!idea.textContent
     refresh()
     if(!random) form.querySelector('input')!.select()
   }
@@ -94,10 +108,13 @@ function start() {
       const next=draft()
       if(!next) return
       if(!confirmed && (raw!==null || state)){
+        el('replaceNotice').textContent=state?.career.win?'Replace the completed game in your active slot?':
+          'Your previous progress will be lost.'
         ;(el('confirm') as HTMLDialogElement).showModal()
         return
       }
-      state=begin(next,Math.floor(Math.random()*4294967296),bayHome())
+      const id=Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('')
+      state=beginJourney(next,Math.floor(Math.random()*4294967296),bayHome(),id,history.list()[0]?.route??null)
       resume()
       save()
       introduce()

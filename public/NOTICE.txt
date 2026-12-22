@@ -1,4 +1,4 @@
-Desk to Valley | Alpha 0.1
+Desk to Valley | Alpha 0.2
 
 The MIT license below covers original project materials to the extent
 Vinicius Rodrigues controls the rights. These include source code,

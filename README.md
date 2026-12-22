@@ -1,6 +1,6 @@
 # Desk to Valley
 
-**Alpha 0.1.1** · Created and maintained by Vinicius Rodrigues (@viniciusrodriguesai)
+**Alpha 0.2** · Created and maintained by Vinicius Rodrigues (@viniciusrodriguesai)
 
 *Different beginnings. One destination.*
 
@@ -15,7 +15,7 @@ Open **Laptop → Career** to see what you qualify for and what to work on next.
 - **Employee.** Release two projects, improve your programming, communication and English, then interview for an on-site engineering role at LarkSpline. Local and remote contracts can help pay for the move.
 - **Founder.** Pick a customer problem, build a minimum viable product and validate it with a live trial or a paid pilot. Pitch your startup to Copper Skylark Foundry, a fictional accelerator.
 
-Win by earning an on-site offer or accelerator invitation and living in the Bay Area. If you live elsewhere, budget 240 credits for a move within the US or 600 from abroad. A tourist visit is a round trip. If you already live in the Bay Area, the qualifying offer is enough. The game’s employers, programs, costs and relocation rules are fictional.
+Win by earning an on-site offer or accelerator invitation and living in the Bay Area. If you live elsewhere, budget 240 credits for a move within the US or 500 from abroad. A tourist visit is a round trip. If you already live in the Bay Area, the qualifying offer is enough. The game’s employers, programs, costs and relocation rules are fictional.
 
 ![The employee route arrival screen with the Bay skyline and suspension bridge](docs/screenshots/bay-area.png)
 
@@ -34,6 +34,8 @@ Choose **New Game** to create a character, then **Play now** or **Try essentials
 Your background gives you two or three action blocks a day. Living expenses cost 12 credits each evening. A shortfall costs energy through chores. The last block is marked, and the overnight summary shows recovery, living costs and any support or chores. Freelance for cash, train at university or network to build trust. Preview a one-, three- or seven-day routine under **Plans**. A message, milestone or unmet requirement can interrupt it. Check **Inbox** for decisions.
 
 If you finish 100 days before winning, review the recap and choose **Keep playing** or **Replay**. You can also keep playing after a win.
+
+Open **Career → Your journey** for 14 milestones, route requirements and optional challenges. The Inbox offers contextual invitations with opening dates that vary between new journeys. **Journey history** in the main and pause menus keeps the latest 20 finishes in the browser. Choose **Start a new journey** after winning to get an optional suggestion for a different start.
 
 ## Run locally
 

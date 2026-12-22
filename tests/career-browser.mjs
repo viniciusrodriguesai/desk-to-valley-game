@@ -3,7 +3,8 @@ import {mkdir,writeFile} from 'node:fs/promises'
 import {chromium} from 'playwright-core'
 import {createServer} from 'vite'
 import {decide,advance} from './journeys.mjs'
-import {start} from './policies.mjs'
+import {createGame, defaults} from '../src/simulation/game.ts'
+import {beginJourney} from '../src/simulation/life.ts'
 
 const server=process.env.QA_URL ? null : await createServer({server:{host:'127.0.0.1',port:0,hmr:false}})
 await server?.listen()
@@ -12,7 +13,8 @@ const dir=process.env.QA_EVIDENCE||'evidence/fast04d.1'
 await mkdir(dir,{recursive:true})
 const desktop={width:1366,height:768},phone={width:390,height:844}
 const errors=[],warnings=[]
-async function run(route,mobile,seed){
+const historyKey='valleybound.journeys.v1'
+async function run(route,mobile,seed,previous){
   const viewport=mobile?phone:desktop
   const page=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'})
   page.setDefaultTimeout(10000)
@@ -25,6 +27,7 @@ async function run(route,mobile,seed){
     document.addEventListener('click',()=>sessionStorage.clicks=Number(sessionStorage.clicks||0)+1,true)
   })
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('valleybound.v1')))
+  const history=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),historyKey)
   const click=async selector=>{
     const button=page.locator(selector)
     await (mobile?button.tap():button.click())
@@ -44,12 +47,16 @@ async function run(route,mobile,seed){
     await page.setViewportSize(viewport)
   }
   await page.goto(process.env.QA_URL || server.resolvedUrls.local[0])
+  if(previous) await page.evaluate(([key,value])=>localStorage.setItem(key,JSON.stringify(value)),[historyKey,previous])
   const began=Date.now()
   await click('#new')
+  const profile=mobile?{...defaults,residence:'KR',income:'middle',path:'university'}:{...defaults,income:'low'}
   await page.selectOption('[name=residence]','US')
   assert.ok(await page.locator('[name=bay]').isVisible(),'Explicit Bay residence selection')
-  await page.selectOption('[name=residence]','BR')
-  await click('[name=income][value=low]')
+  await page.selectOption('[name=residence]',profile.residence)
+  await page.selectOption('[name=path]',profile.path)
+  await click('[name=income][value='+profile.income+']')
+  if(previous) assert.match(await page.innerText('#replayIdea'),/startup route/)
   // Replace only the initial seed draw, before game creation. All play uses screen inputs.
   await page.evaluate(seed=>{
     document.querySelector('#creator').addEventListener('submit',()=>{
@@ -59,13 +66,21 @@ async function run(route,mobile,seed){
   },seed)
   await click('[type=submit]')
   await click('#playNow')
-  let s=start(seed)
+  const {id}= (await saved()).journey
+  assert.match(id,/^[a-f0-9]{32}$/)
+  let s=beginJourney(createGame(profile),seed,false,id,previous?.entries[0].route??null)
   assert.deepEqual(await saved(),s)
   await click('#openLaptop')
   for(const tabName of ['journal','inbox']){
     await tab(tabName)
     assert.ok(await page.locator('#screen [data-page=career]').isVisible())
   }
+  await tab('career')
+  await click('[data-page=journey]')
+  await click('.journey-detail summary')
+  assert.match(await page.locator('.journey-detail').innerText(),mobile?/Career Switch\s+Win as a founder/:/Self-Taught Developer/)
+  await page.locator('.journey-detail').scrollIntoViewIfNeeded()
+  await page.screenshot({path:dir+'/'+route+'-challenges.png'})
   const steps=[]
   let selects=2,keys=0
   while(!s.career.win&&steps.length<100){
@@ -90,6 +105,11 @@ async function run(route,mobile,seed){
           assert.deepEqual(await saved(),s)
           await shot(stage)
         }
+      }
+      if(key==='moveEmployee'||key==='moveFounder'){
+        const move=page.locator('[data-career='+key+']')
+        assert.ok(await move.isEnabled())
+        assert.match(await move.innerText(),/-500 credits/)
       }
       await click('[data-career='+key+']')
     }
@@ -120,9 +140,19 @@ async function run(route,mobile,seed){
   await page.screenshot({path:dir+'/'+route+'-landscape.png'})
   await page.setViewportSize(viewport)
   await click('#story')
-  assert.match(await page.innerText('#screen'),/Brazil.*low/is)
+  assert.match(await page.innerText('#screen'),mobile?/South Korea.*middle.*University/is:/Brazil.*low.*Self-study/is)
   assert.match(await page.innerText('#screen'),mobile?/Copper Skylark Foundry/:/LarkSpline/)
+  assert.match(await page.innerText('#screen'),mobile?/Career Switch/:/Self-Taught Developer/)
+  assert.match(await page.innerText('#screen'),/milestones earned/)
   await shot('victory')
+  const complete=await history()
+  assert.equal(complete.entries.length,mobile?2:1)
+  assert.equal(complete.entries[0].id,id)
+  if(!mobile){
+    await click('#replay')
+    assert.match(await page.innerText('#replayIdea'),/India.*startup route/)
+    await click('#back')
+  }
   const report={route,seed,viewport,elapsed:s.elapsed,ms:Date.now()-began,
     clicks:await page.evaluate(()=>Number(sessionStorage.clicks)),selects,keys,steps}
   console.log({...report,steps:steps.length})
@@ -138,11 +168,68 @@ async function run(route,mobile,seed){
   await click('#continue')
   assert.ok((await saved()).career.win.continued)
   assert.ok(await page.locator('#stats').isVisible())
+  assert.deepEqual(await history(),complete)
+  if(mobile) await click('#pause')
+  else await page.keyboard.press('Escape')
+  await click('#openHistory')
+  assert.equal(await page.locator('.history-entry').count(),mobile?2:1)
+  await click('.history-entry:first-child > summary')
+  await page.screenshot({path:dir+'/'+route+'-history.png'})
+  await page.setViewportSize({width:568,height:320})
+  assert.ok(await page.locator('#journeyHistory').evaluate(el=>el.scrollWidth<=el.clientWidth))
+  await page.setViewportSize(viewport)
+  await click('#clearHistory')
+  await click('#historyConfirm [value=cancel]')
+  assert.deepEqual(await history(),complete)
+  if(mobile){
+    await click('#clearHistory')
+    await click('#historyConfirm [value=clear]')
+    await page.getByText('Your Bay Area finishes will appear here.').waitFor()
+    await page.reload()
+    assert.deepEqual((await history()).entries,[])
+    assert.equal((await saved()).career.win.route,'founder')
+    const {journey,...legacy}=s
+    await page.evaluate(value=>localStorage.setItem('valleybound.v1',JSON.stringify(value)),legacy)
+    await page.reload()
+    const imported=(await history()).entries
+    assert.equal(imported.length,1)
+    assert.equal(imported[0].route,'founder')
+    assert.ok(!imported[0].challenges.includes('careerSwitch'))
+    await page.reload()
+    assert.deepEqual((await history()).entries,imported)
+  }else{
+    await click('#journeyHistory form button')
+    await click('#new')
+    await click('#creator [type=submit]')
+    await click('#confirm [value=cancel]')
+    assert.equal((await saved()).journey.id,id)
+    await click('#creator [type=submit]')
+    await click('#confirm [value=replace]')
+    await click('#tryEssentials')
+    await click('[data-practice=study]')
+    const next=await saved()
+    assert.notEqual(next.journey.id,id)
+    assert.equal(next.journey.previousRoute,'employee')
+    assert.equal(next.money,350)
+    assert.equal(next.skill,0)
+    assert.deepEqual(next.milestones,[])
+    assert.deepEqual(await history(),complete)
+    await click('#practiceDone')
+    // An unfinished replay uses the existing replacement confirmation as well.
+    await page.keyboard.press('Escape')
+    await click('#new')
+    await click('#creator [type=submit]')
+    assert.match(await page.locator('#replaceNotice').innerText(),/previous progress will be lost/)
+    await click('#confirm [value=cancel]')
+    assert.deepEqual(await saved(),next)
+  }
   await page.close()
+  return complete
 }
 try{
-  await run('employee',false,2026)
-  await run('founder',true,27)
+  console.log('Chrome',browser.version())
+  const previous=await run('employee',false,2026)
+  await run('founder',true,27,previous)
   assert.deepEqual(errors,[])
   console.log('Career checks passed')
 }finally{

@@ -1,6 +1,6 @@
 # Desk to Valley third-party notices
 
-Alpha 0.1 uses the following dependencies under their own terms. The [project MIT license](LICENSE) covers original project materials to the extent the owner controls the rights. Third-party materials retain their own licenses and attribution requirements, including any introduced through AI-assisted development. See [scope and exclusions](README.md#license-and-credits).
+Desk to Valley uses the following dependencies under their own terms. The [project MIT license](LICENSE) covers original project materials to the extent the owner controls the rights. Third-party materials retain their own licenses and attribution requirements, including any introduced through AI-assisted development. See [scope and exclusions](README.md#license-and-credits).
 
 ## Distributed browser code
 

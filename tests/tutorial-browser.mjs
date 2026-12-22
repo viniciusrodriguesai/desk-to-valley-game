@@ -46,7 +46,7 @@ async function check(touch){
     }
   }
   await p.goto(url)
-  assert.equal(await p.title(),'Desk to Valley — Alpha 0.1.1')
+  assert.equal(await p.title(),'Desk to Valley — Alpha 0.2')
   assert.ok(await p.evaluate(()=>!!document.querySelector('canvas').getContext('webgl2')))
   await click('New Game')
   await click('Start game')

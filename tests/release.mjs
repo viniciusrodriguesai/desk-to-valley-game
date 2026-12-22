@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {mkdirSync, readFileSync, readdirSync, writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {gzipSync} from 'node:zlib'
+import {join} from 'node:path'
 import {build} from 'vite'
 
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n')
@@ -38,5 +39,6 @@ for(const [id,m] of Object.entries(chunk.modules)){
 }
 console.table(inventory)
 console.table(rendered)
-mkdirSync('evidence/fast04d.1',{recursive:true})
-writeFileSync('evidence/fast04d.1/bundle.json',JSON.stringify({inventory,rendered},null,2))
+const dir=process.env.QA_EVIDENCE||'evidence/fast07g'
+mkdirSync(dir,{recursive:true})
+writeFileSync(join(dir,'bundle.json'),JSON.stringify({inventory,rendered},null,2))
